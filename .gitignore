@@ -1,0 +1,4 @@
+target/
+*.db4o
+.DS_Store
+nbproject/private/
