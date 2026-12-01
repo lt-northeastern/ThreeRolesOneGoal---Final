@@ -23,8 +23,11 @@ public abstract class Organization {
     private int organizationID;
     private static int counter=0;
     
+    // The kinds of organization an enterprise can have.
+    // The hospital types (Admin, Doctor, Lab) were removed; the six recall
+    // organization types are added in a later commit.
     public enum Type{
-        Admin("Admin Organization"), Doctor("Doctor Organization"), Lab("Lab Organization");
+        ;
         private String value;
         private Type(String value) {
             this.value = value;

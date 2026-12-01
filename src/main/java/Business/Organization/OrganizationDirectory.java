@@ -23,16 +23,14 @@ public class OrganizationDirectory {
         return organizationList;
     }
     
+    /**
+     * Creates the organization that matches the chosen type and adds it to the list.
+     * The recall organization types are added in a later commit, so for now
+     * there is nothing to create and this returns null.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     public Organization createOrganization(Type type){
         Organization organization = null;
-        if (type.getValue().equals(Type.Doctor.getValue())){
-            organization = new DoctorOrganization();
-            organizationList.add(organization);
-        }
-        else if (type.getValue().equals(Type.Lab.getValue())){
-            organization = new LabOrganization();
-            organizationList.add(organization);
-        }
         return organization;
     }
 }

@@ -21,8 +21,11 @@ public abstract class Enterprise extends Organization{
         return organizationDirectory;
     }
     
+    // The kinds of enterprise in the network.
+    // Hospital was removed; Carmaker, PartsSupplier and DealerNetwork
+    // are added in a later commit.
     public enum EnterpriseType{
-        Hospital("Hospital");
+        ;
         
         private String value;
         

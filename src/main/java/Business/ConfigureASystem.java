@@ -1,7 +1,6 @@
 package Business;
 
 import Business.Employee.Employee;
-import Business.Role.LabManagerRole;
 import Business.Role.SystemAdminRole;
 import Business.UserAccount.UserAccount;
 
@@ -11,6 +10,11 @@ import Business.UserAccount.UserAccount;
  */
 public class ConfigureASystem {
     
+    /**
+     * Builds the starting data the first time the app runs (when there is
+     * no Databank.db4o file yet). For now it only creates the system admin.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     public static EcoSystem configure(){
         
         EcoSystem system = EcoSystem.getInstance();
@@ -25,7 +29,6 @@ public class ConfigureASystem {
         Employee employee = system.getEmployeeDirectory().createEmployee("sysadmin");
         
         UserAccount ua = system.getUserAccountDirectory().createUserAccount("sysadmin", "sysadmin", employee, new SystemAdminRole());
-        UserAccount labManager = system.getUserAccountDirectory().createUserAccount("labManager", "sysadmin", employee, new LabManagerRole());
         
         return system;
     }

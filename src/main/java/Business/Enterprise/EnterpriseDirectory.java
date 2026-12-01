@@ -28,13 +28,14 @@ public class EnterpriseDirectory {
         enterpriseList=new ArrayList<Enterprise>();
     }
     
-    //Create enterprise
+    /**
+     * Creates the enterprise that matches the chosen type and adds it to the list.
+     * The recall enterprise types are added in a later commit, so for now
+     * there is nothing to create and this returns null.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     public Enterprise createAndAddEnterprise(String name,Enterprise.EnterpriseType type){
         Enterprise enterprise=null;
-        if(type==Enterprise.EnterpriseType.Hospital){
-            enterprise=new HospitalEnterprise(name);
-            enterpriseList.add(enterprise);
-        }
         return enterprise;
     }
 }

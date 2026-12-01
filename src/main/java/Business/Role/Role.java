@@ -16,10 +16,10 @@ import javax.swing.JPanel;
  */
 public abstract class Role {
     
+    // The kinds of role a user account can have.
+    // Doctor and Lab Assistant were removed; the recall roles are added in a later commit.
     public enum RoleType{
-        Admin("Admin"),
-        Doctor("Doctor"),
-        LabAssistant("Lab Assistant");
+        Admin("Admin");
         
         private String value;
         private RoleType(String value){
