@@ -30,12 +30,24 @@ public class EnterpriseDirectory {
     
     /**
      * Creates the enterprise that matches the chosen type and adds it to the list.
-     * The recall enterprise types are added in a later commit, so for now
-     * there is nothing to create and this returns null.
+     * Returns null if the type is not one we know.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     public Enterprise createAndAddEnterprise(String name,Enterprise.EnterpriseType type){
         Enterprise enterprise=null;
+        if(type==Enterprise.EnterpriseType.Carmaker){
+            enterprise=new CarmakerEnterprise(name);
+        }
+        else if(type==Enterprise.EnterpriseType.PartsSupplier){
+            enterprise=new PartsSupplierEnterprise(name);
+        }
+        else if(type==Enterprise.EnterpriseType.DealerNetwork){
+            enterprise=new DealerNetworkEnterprise(name);
+        }
+
+        if(enterprise!=null){
+            enterpriseList.add(enterprise);
+        }
         return enterprise;
     }
 }

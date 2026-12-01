@@ -5,6 +5,7 @@
  */
 package Business;
 
+import Business.Enterprise.Enterprise;
 import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.Role.Role;
@@ -50,13 +51,71 @@ public class EcoSystem extends Organization{
         this.networkList = networkList;
     }
     
+    /**
+     * Checks that no account anywhere in the system already uses this username:
+     * the system admin accounts, every enterprise admin account, and every
+     * account in every organization. Returns true if the username is free.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     public boolean checkIfUserIsUnique(String userName){
+        // 1. System admin accounts
         if(!this.getUserAccountDirectory().checkIfUsernameIsUnique(userName)){
             return false;
         }
         for(Network network:networkList){
-            
+            for(Enterprise enterprise:network.getEnterpriseDirectory().getEnterpriseList()){
+                // 2. Enterprise admin accounts
+                if(!enterprise.getUserAccountDirectory().checkIfUsernameIsUnique(userName)){
+                    return false;
+                }
+                // 3. Accounts in each organization of the enterprise
+                for(Organization organization:enterprise.getOrganizationDirectory().getOrganizationList()){
+                    if(!organization.getUserAccountDirectory().checkIfUsernameIsUnique(userName)){
+                        return false;
+                    }
+                }
+            }
         }
         return true;
+    }
+
+    /**
+     * Finds the first organization of the given type anywhere in the network,
+     * for example findOrganization(Organization.Type.Production) returns
+     * Norte Parts' Production organization. Use it to send a work request
+     * to another enterprise. Returns null if no organization matches.
+     * If there could be more than one enterprise of the same kind (two
+     * carmakers, say), use findOrganization(enterprise, type) instead.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public Organization findOrganization(Organization.Type type){
+        for(Network network:networkList){
+            for(Enterprise enterprise:network.getEnterpriseDirectory().getEnterpriseList()){
+                Organization organization = findOrganization(enterprise, type);
+                if(organization!=null){
+                    return organization;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Finds the organization of the given type inside one enterprise,
+     * for example findOrganization(sharinMotors, Organization.Type.RecallOperations).
+     * Use it when a request must go back to a specific enterprise, such as
+     * the carmaker that issued a recall. Returns null if no organization matches.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public Organization findOrganization(Enterprise enterprise, Organization.Type type){
+        if(enterprise==null){
+            return null;
+        }
+        for(Organization organization:enterprise.getOrganizationDirectory().getOrganizationList()){
+            if(organization.getName().equals(type.getValue())){
+                return organization;
+            }
+        }
+        return null;
     }
 }
