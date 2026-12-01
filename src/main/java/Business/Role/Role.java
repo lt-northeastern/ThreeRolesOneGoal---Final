@@ -17,9 +17,19 @@ import javax.swing.JPanel;
 public abstract class Role {
     
     // The kinds of role a user account can have.
-    // Doctor and Lab Assistant were removed; the recall roles are added in a later commit.
+    // System Admin and Enterprise Admin manage the network; the other eight
+    // roles do the recall work in Sharin Motors, Norte Parts and Liberty Auto Group.
     public enum RoleType{
-        Admin("Admin");
+        SystemAdmin("System Admin"),
+        Admin("Enterprise Admin"),
+        SafetyEngineer("Safety Engineer"),
+        RecallManager("Recall Manager"),
+        ProductionPlanner("Production Planner"),
+        QualityInspector("Quality Inspector"),
+        ShippingCoordinator("Shipping Coordinator"),
+        ServiceAdvisor("Service Advisor"),
+        ServiceTechnician("Service Technician"),
+        ClaimsProcessor("Claims Processor");
         
         private String value;
         private RoleType(String value){
@@ -42,9 +52,20 @@ public abstract class Role {
             Enterprise enterprise, 
             EcoSystem business);
 
+    /**
+     * Each role says which RoleType it is, for example RoleType.SafetyEngineer.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public abstract RoleType getRoleType();
+
+    /**
+     * Shows the role's readable name, like "Safety Engineer", in drop-downs
+     * and tables instead of the Java class name.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     @Override
     public String toString() {
-        return this.getClass().getName();
+        return getRoleType().getValue();
     }
     
     

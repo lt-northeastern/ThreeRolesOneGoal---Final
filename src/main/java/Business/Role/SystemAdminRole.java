@@ -21,5 +21,14 @@ public class SystemAdminRole extends Role{
     public JPanel createWorkArea(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem system) {
         return new SystemAdminWorkAreaJPanel(userProcessContainer, system);
     }
+
+    /**
+     * Tells which kind of role this is, so it shows as "System Admin" in lists.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    @Override
+    public RoleType getRoleType() {
+        return RoleType.SystemAdmin;
+    }
     
 }
