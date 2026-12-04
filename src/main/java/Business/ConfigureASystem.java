@@ -15,6 +15,17 @@ import Business.Role.ServiceAdvisorRole;
 import Business.Role.ServiceTechnicianRole;
 import Business.Role.ShippingCoordinatorRole;
 import Business.Role.SystemAdminRole;
+import Business.UserAccount.UserAccount;
+import Business.WorkQueue.DefectReportRequest;
+import Business.WorkQueue.PartsOrderRequest;
+import Business.WorkQueue.QualityInspectionRequest;
+import Business.WorkQueue.RecallNoticeRequest;
+import Business.WorkQueue.ReimbursementRequest;
+import Business.WorkQueue.RepairOrderRequest;
+import Business.WorkQueue.ShipmentRequest;
+import Business.WorkQueue.WarrantyClaimRequest;
+import Business.WorkQueue.WorkRequest;
+import java.util.Date;
 
 /**
  *
@@ -29,7 +40,7 @@ public class ConfigureASystem {
     /**
      * Builds the starting data the first time the app runs (when there is
      * no Databank.db4o file yet): the network, the three enterprises, their
-     * six organizations and one login for every role.
+     * six organizations, one login for every role, and sample requests.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     public static EcoSystem configure(){
@@ -70,7 +81,265 @@ public class ConfigureASystem {
         createUser(serviceDepartment, "Jake Miller", "service.tech", new ServiceTechnicianRole());
         createUser(warrantyClaims, "Olivia Brooks", "claims.processor", new ClaimsProcessorRole());
 
+        // Requests waiting in every queue, so each screen has data to work with
+        createSampleRequests(system);
+
         return system;
+    }
+
+    /**
+     * Creates sample requests for two recall campaigns so that every role
+     * has at least one request waiting for them on the first run:
+     * Recall 1 is part way through (two cars repaired, a shipment ready,
+     * a claim and a reimbursement waiting). Recall 2 has just been launched.
+     * A third defect report is waiting for the Recall Manager to review.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private static void createSampleRequests(EcoSystem system){
+
+        // The organizations that send and receive requests
+        Organization qualitySafety = system.findOrganization(Organization.Type.QualitySafety);
+        Organization recallOperations = system.findOrganization(Organization.Type.RecallOperations);
+        Organization production = system.findOrganization(Organization.Type.Production);
+        Organization logistics = system.findOrganization(Organization.Type.Logistics);
+        Organization serviceDepartment = system.findOrganization(Organization.Type.ServiceDepartment);
+        Organization warrantyClaims = system.findOrganization(Organization.Type.WarrantyClaims);
+
+        // The people who send and process them
+        UserAccount safetyEngineer = getAccount(qualitySafety, "safety.engineer");
+        UserAccount recallManager = getAccount(recallOperations, "recall.manager");
+        UserAccount productionPlanner = getAccount(production, "production.planner");
+        UserAccount qualityInspector = getAccount(production, "quality.inspector");
+        UserAccount serviceAdvisor = getAccount(serviceDepartment, "service.advisor");
+        UserAccount serviceTechnician = getAccount(serviceDepartment, "service.tech");
+        UserAccount claimsProcessor = getAccount(warrantyClaims, "claims.processor");
+
+        // ---------- Recall 1: airbag inflator, part way through ----------
+
+        // 1. Defect report, approved by the Recall Manager
+        DefectReportRequest defect1 = new DefectReportRequest();
+        defect1.setReportId(system.nextId("DR"));
+        defect1.setPartNumber("SM-AB-2210");
+        defect1.setPartName("Driver airbag inflator");
+        defect1.setDefectDescription("Inflator can rupture when the airbag deploys");
+        defect1.setSeverity("Critical");
+        defect1.setAffectedModel("Sharin Kaze");
+        defect1.setModelYearFrom(2021);
+        defect1.setModelYearTo(2023);
+        defect1.setMessage("Airbag inflator rupture found in crash testing");
+        sendRequest(defect1, safetyEngineer, recallOperations);
+        defect1.setReceiver(recallManager);
+        defect1.setStatus(DefectReportRequest.Status.RecallApproved);
+
+        // 2. Recall notice to the dealer for 4 cars
+        RecallNoticeRequest recall1 = new RecallNoticeRequest();
+        recall1.setRecallCampaignId(system.nextId("RC"));
+        recall1.setDefectReport(defect1);
+        recall1.getAffectedVins().add("JSR4C5A10RK000101");
+        recall1.getAffectedVins().add("JSR4C5A10RK000102");
+        recall1.getAffectedVins().add("JSR4C5A10RK000103");
+        recall1.getAffectedVins().add("JSR4C5A10RK000104");
+        recall1.setRemedyInstructions("Replace the driver airbag inflator with part SM-AB-2210-R");
+        recall1.setRepairDeadline(daysFromToday(60));
+        recall1.setMessage("Recall: driver airbag inflator, Sharin Kaze 2021-2023");
+        sendRequest(recall1, recallManager, serviceDepartment);
+        recall1.setReceiver(serviceAdvisor);
+        recall1.setStatus(RecallNoticeRequest.Status.Acknowledged);
+
+        // 3. Parts order to Norte Parts
+        PartsOrderRequest order1 = new PartsOrderRequest();
+        order1.setOrderId(system.nextId("PO"));
+        order1.setRecallNotice(recall1);
+        order1.setPartNumber("SM-AB-2210-R");
+        order1.setQuantity(4);
+        order1.setUnitPrice(125.50);
+        order1.setShipToDealer("Liberty Auto Group");
+        order1.setNeededBy(daysFromToday(30));
+        order1.setMessage("Replacement inflators for recall " + recall1.getRecallCampaignId());
+        sendRequest(order1, recallManager, production);
+        order1.setReceiver(productionPlanner);
+        order1.setStatus(PartsOrderRequest.Status.InProduction);
+
+        // 4a. First batch inspected and passed
+        QualityInspectionRequest inspection1 = new QualityInspectionRequest();
+        inspection1.setBatchNumber(system.nextId("BT"));
+        inspection1.setPartsOrder(order1);
+        inspection1.setSampleSize(2);
+        inspection1.setDefectsFound(0);
+        inspection1.setInspectorNotes("No defects found");
+        inspection1.setMessage("Please inspect the first batch");
+        sendRequest(inspection1, productionPlanner, production);
+        inspection1.setReceiver(qualityInspector);
+        inspection1.setStatus(QualityInspectionRequest.Status.Passed);
+
+        // 4b. Second batch waiting for the Quality Inspector
+        QualityInspectionRequest inspection2 = new QualityInspectionRequest();
+        inspection2.setBatchNumber(system.nextId("BT"));
+        inspection2.setPartsOrder(order1);
+        inspection2.setSampleSize(2);
+        inspection2.setMessage("Please inspect the second batch");
+        sendRequest(inspection2, productionPlanner, production);
+
+        // 5. Shipment of the passed batch, waiting for Logistics
+        ShipmentRequest shipment1 = new ShipmentRequest();
+        shipment1.setShipmentId(system.nextId("SH"));
+        shipment1.setPartsOrder(order1);
+        shipment1.setBatchNumber(inspection1.getBatchNumber());
+        shipment1.setCarrier("Pacific Freight Lines");
+        shipment1.setTrackingNumber("PFL-558201");
+        shipment1.setDestinationDealer("Liberty Auto Group");
+        shipment1.setMessage("Ship batch " + inspection1.getBatchNumber() + " to Liberty Auto Group");
+        sendRequest(shipment1, productionPlanner, logistics);
+
+        // 6a. Two repairs completed (the recall now shows 2 of 4 cars repaired)
+        RepairOrderRequest repair1 = createRepairOrder(system, recall1, "JSR4C5A10RK000101", "Michael Johnson");
+        sendRequest(repair1, serviceAdvisor, serviceDepartment);
+        repair1.setReceiver(serviceTechnician);
+        repair1.setLaborHours(1.5);
+        repair1.setTechnicianNotes("Inflator replaced and tested");
+        repair1.setStatus(RepairOrderRequest.Status.Completed);
+
+        RepairOrderRequest repair2 = createRepairOrder(system, recall1, "JSR4C5A10RK000102", "Sarah Davis");
+        sendRequest(repair2, serviceAdvisor, serviceDepartment);
+        repair2.setReceiver(serviceTechnician);
+        repair2.setLaborHours(1.75);
+        repair2.setTechnicianNotes("Inflator replaced and tested");
+        repair2.setStatus(RepairOrderRequest.Status.Completed);
+
+        // 6b. Third repair waiting for the Service Technician
+        RepairOrderRequest repair3 = createRepairOrder(system, recall1, "JSR4C5A10RK000103", "David Wilson");
+        sendRequest(repair3, serviceAdvisor, serviceDepartment);
+
+        // 7a. Warranty claim for repair 1, approved
+        WarrantyClaimRequest claim1 = new WarrantyClaimRequest();
+        claim1.setClaimId(system.nextId("WC"));
+        claim1.setRepairOrder(repair1);
+        claim1.setLaborCost(180.00);
+        claim1.setPartsCost(125.50);
+        claim1.setMessage("Claim for repair " + repair1.getRepairOrderId());
+        sendRequest(claim1, serviceAdvisor, warrantyClaims);
+        claim1.setReceiver(claimsProcessor);
+        claim1.setStatus(WarrantyClaimRequest.Status.Approved);
+
+        // 7b. Warranty claim for repair 2, waiting for the Claims Processor
+        WarrantyClaimRequest claim2 = new WarrantyClaimRequest();
+        claim2.setClaimId(system.nextId("WC"));
+        claim2.setRepairOrder(repair2);
+        claim2.setLaborCost(210.00);
+        claim2.setPartsCost(125.50);
+        claim2.setMessage("Claim for repair " + repair2.getRepairOrderId());
+        sendRequest(claim2, serviceAdvisor, warrantyClaims);
+
+        // 8. Reimbursement for the approved claim, waiting for the Recall Manager
+        ReimbursementRequest reimbursement1 = new ReimbursementRequest();
+        reimbursement1.setInvoiceNumber(system.nextId("INV"));
+        reimbursement1.setRecallCampaignId(recall1.getRecallCampaignId());
+        reimbursement1.addClaim(claim1);
+        reimbursement1.setMessage("Reimbursement for recall " + recall1.getRecallCampaignId());
+        sendRequest(reimbursement1, claimsProcessor, recallOperations);
+
+        // ---------- Recall 2: brake hose, just launched ----------
+
+        DefectReportRequest defect2 = new DefectReportRequest();
+        defect2.setReportId(system.nextId("DR"));
+        defect2.setPartNumber("SM-BH-1150");
+        defect2.setPartName("Front brake hose");
+        defect2.setDefectDescription("Hose can crack and leak brake fluid");
+        defect2.setSeverity("High");
+        defect2.setAffectedModel("Sharin Hoshi");
+        defect2.setModelYearFrom(2022);
+        defect2.setModelYearTo(2024);
+        defect2.setMessage("Brake hose cracks found in warranty returns");
+        sendRequest(defect2, safetyEngineer, recallOperations);
+        defect2.setReceiver(recallManager);
+        defect2.setStatus(DefectReportRequest.Status.RecallApproved);
+
+        // Recall notice waiting for the Service Advisor to acknowledge it
+        RecallNoticeRequest recall2 = new RecallNoticeRequest();
+        recall2.setRecallCampaignId(system.nextId("RC"));
+        recall2.setDefectReport(defect2);
+        recall2.getAffectedVins().add("JSR7H2B34PK000201");
+        recall2.getAffectedVins().add("JSR7H2B34PK000202");
+        recall2.getAffectedVins().add("JSR7H2B34PK000203");
+        recall2.setRemedyInstructions("Replace both front brake hoses with part SM-BH-1150-R");
+        recall2.setRepairDeadline(daysFromToday(45));
+        recall2.setMessage("Recall: front brake hose, Sharin Hoshi 2022-2024");
+        sendRequest(recall2, recallManager, serviceDepartment);
+
+        // Parts order waiting for the Production Planner
+        PartsOrderRequest order2 = new PartsOrderRequest();
+        order2.setOrderId(system.nextId("PO"));
+        order2.setRecallNotice(recall2);
+        order2.setPartNumber("SM-BH-1150-R");
+        order2.setQuantity(6);
+        order2.setUnitPrice(42.75);
+        order2.setShipToDealer("Liberty Auto Group");
+        order2.setNeededBy(daysFromToday(21));
+        order2.setMessage("Replacement brake hoses for recall " + recall2.getRecallCampaignId());
+        sendRequest(order2, recallManager, production);
+
+        // ---------- A new defect report waiting for review ----------
+
+        DefectReportRequest defect3 = new DefectReportRequest();
+        defect3.setReportId(system.nextId("DR"));
+        defect3.setPartNumber("SM-FP-3305");
+        defect3.setPartName("Fuel pump relay");
+        defect3.setDefectDescription("Relay can stick and stall the engine");
+        defect3.setSeverity("Medium");
+        defect3.setAffectedModel("Sharin Kaze");
+        defect3.setModelYearFrom(2023);
+        defect3.setModelYearTo(2024);
+        defect3.setMessage("Stalling reports traced to the fuel pump relay");
+        sendRequest(defect3, safetyEngineer, recallOperations);
+    }
+
+    /**
+     * Sends a request the same way the screens do: the sender keeps it in
+     * their own queue, and the receiving organization gets the same request
+     * in its queue, so both see every status change.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private static void sendRequest(WorkRequest request, UserAccount sender, Organization receivingOrganization){
+        request.setSender(sender);
+        sender.getWorkQueue().getWorkRequestList().add(request);
+        receivingOrganization.getWorkQueue().getWorkRequestList().add(request);
+    }
+
+    /**
+     * Creates a scheduled repair order for one car in a recall.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private static RepairOrderRequest createRepairOrder(EcoSystem system, RecallNoticeRequest recall, String vin, String customerName){
+        RepairOrderRequest repair = new RepairOrderRequest();
+        repair.setRepairOrderId(system.nextId("RO"));
+        repair.setRecallNotice(recall);
+        repair.setVin(vin);
+        repair.setCustomerName(customerName);
+        repair.setMessage("Recall repair for " + customerName);
+        return repair;
+    }
+
+    /**
+     * Finds the account with this username in an organization.
+     * Returns null if there is no such account.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private static UserAccount getAccount(Organization organization, String username){
+        for (UserAccount account : organization.getUserAccountDirectory().getUserAccountList()){
+            if (account.getUsername().equals(username)){
+                return account;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Returns the date that is the given number of days from today.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private static Date daysFromToday(int days){
+        long oneDay = 24L * 60 * 60 * 1000;
+        return new Date(System.currentTimeMillis() + days * oneDay);
     }
 
     /**

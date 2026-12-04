@@ -20,6 +20,9 @@ public class EcoSystem extends Organization{
     
     private static EcoSystem business;
     private ArrayList<Network> networkList;
+    // Last number used for a request ID. It is saved with the system in
+    // Databank.db4o, so IDs keep counting up after the app restarts.
+    private int lastIdNumber = 1000;
     public static EcoSystem getInstance(){
         if(business==null){
             business=new EcoSystem();
@@ -77,6 +80,18 @@ public class EcoSystem extends Organization{
             }
         }
         return true;
+    }
+
+    /**
+     * Returns the next unique ID with the given prefix, for example
+     * nextId("PO") returns "PO-1001", then nextId("RC") returns "RC-1002".
+     * Prefixes: DR defect report, RC recall, PO parts order, BT batch,
+     * SH shipment, RO repair order, WC warranty claim, INV reimbursement.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public String nextId(String prefix){
+        lastIdNumber = lastIdNumber + 1;
+        return prefix + "-" + lastIdNumber;
     }
 
     /**
