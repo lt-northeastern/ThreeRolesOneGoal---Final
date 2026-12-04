@@ -22,6 +22,15 @@ public class AdminRole extends Role{
         return new AdminWorkAreaJPanel(userProcessContainer, enterprise);
     }
 
+    /**
+     * Tells which kind of role this is, so it shows as "Enterprise Admin" in lists.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    @Override
+    public RoleType getRoleType() {
+        return RoleType.Admin;
+    }
+
     
     
 }

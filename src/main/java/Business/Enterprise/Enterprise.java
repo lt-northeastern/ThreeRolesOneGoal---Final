@@ -21,8 +21,12 @@ public abstract class Enterprise extends Organization{
         return organizationDirectory;
     }
     
+    // The kinds of enterprise in the network: one carmaker, one parts
+    // supplier and one dealer network.
     public enum EnterpriseType{
-        Hospital("Hospital");
+        Carmaker("Carmaker"),
+        PartsSupplier("Parts Supplier"),
+        DealerNetwork("Dealer Network");
         
         private String value;
         

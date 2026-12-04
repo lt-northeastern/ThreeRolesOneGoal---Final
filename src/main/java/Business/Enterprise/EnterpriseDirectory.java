@@ -28,11 +28,24 @@ public class EnterpriseDirectory {
         enterpriseList=new ArrayList<Enterprise>();
     }
     
-    //Create enterprise
+    /**
+     * Creates the enterprise that matches the chosen type and adds it to the list.
+     * Returns null if the type is not one we know.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     public Enterprise createAndAddEnterprise(String name,Enterprise.EnterpriseType type){
         Enterprise enterprise=null;
-        if(type==Enterprise.EnterpriseType.Hospital){
-            enterprise=new HospitalEnterprise(name);
+        if(type==Enterprise.EnterpriseType.Carmaker){
+            enterprise=new CarmakerEnterprise(name);
+        }
+        else if(type==Enterprise.EnterpriseType.PartsSupplier){
+            enterprise=new PartsSupplierEnterprise(name);
+        }
+        else if(type==Enterprise.EnterpriseType.DealerNetwork){
+            enterprise=new DealerNetworkEnterprise(name);
+        }
+
+        if(enterprise!=null){
             enterpriseList.add(enterprise);
         }
         return enterprise;

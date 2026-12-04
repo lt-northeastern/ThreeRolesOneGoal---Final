@@ -23,14 +23,33 @@ public class OrganizationDirectory {
         return organizationList;
     }
     
+    /**
+     * Creates the organization that matches the chosen type and adds it to the list.
+     * Returns null if the type is not one we know.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     public Organization createOrganization(Type type){
         Organization organization = null;
-        if (type.getValue().equals(Type.Doctor.getValue())){
-            organization = new DoctorOrganization();
-            organizationList.add(organization);
+        if (type == Type.QualitySafety){
+            organization = new QualitySafetyOrganization();
         }
-        else if (type.getValue().equals(Type.Lab.getValue())){
-            organization = new LabOrganization();
+        else if (type == Type.RecallOperations){
+            organization = new RecallOperationsOrganization();
+        }
+        else if (type == Type.Production){
+            organization = new ProductionOrganization();
+        }
+        else if (type == Type.Logistics){
+            organization = new LogisticsOrganization();
+        }
+        else if (type == Type.ServiceDepartment){
+            organization = new ServiceDepartmentOrganization();
+        }
+        else if (type == Type.WarrantyClaims){
+            organization = new WarrantyClaimsOrganization();
+        }
+
+        if (organization != null){
             organizationList.add(organization);
         }
         return organization;

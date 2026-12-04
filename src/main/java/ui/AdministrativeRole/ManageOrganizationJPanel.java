@@ -32,11 +32,15 @@ public class ManageOrganizationJPanel extends javax.swing.JPanel {
         populateCombo();
     }
     
+    /**
+     * Fills the organization type drop-down with every organization type.
+     * The Admin type was removed, so there is nothing left to skip.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     private void populateCombo(){
         organizationJComboBox.removeAllItems();
         for (Type type : Organization.Type.values()){
-            if (!type.getValue().equals(Type.Admin.getValue()))
-                organizationJComboBox.addItem(type);
+            organizationJComboBox.addItem(type);
         }
     }
 

@@ -23,13 +23,32 @@ public abstract class Organization {
     private int organizationID;
     private static int counter=0;
     
+    // The kinds of organization an enterprise can have, two per enterprise:
+    // Sharin Motors: QualitySafety, RecallOperations
+    // Norte Parts: Production, Logistics
+    // Liberty Auto Group: ServiceDepartment, WarrantyClaims
     public enum Type{
-        Admin("Admin Organization"), Doctor("Doctor Organization"), Lab("Lab Organization");
+        QualitySafety("Quality & Safety"),
+        RecallOperations("Recall Operations"),
+        Production("Production"),
+        Logistics("Logistics"),
+        ServiceDepartment("Service Department"),
+        WarrantyClaims("Warranty & Claims");
+
         private String value;
         private Type(String value) {
             this.value = value;
         }
         public String getValue() {
+            return value;
+        }
+
+        /**
+         * Shows the readable name, like "Quality & Safety", in drop-downs.
+         * Written by: Christopher Ogden (NUID 003959375)
+         */
+        @Override
+        public String toString() {
             return value;
         }
     }
