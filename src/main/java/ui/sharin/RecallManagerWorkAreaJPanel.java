@@ -4,12 +4,19 @@ import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
+import Business.WorkQueue.DefectReportRequest;
+import Business.WorkQueue.WorkRequest;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.table.DefaultTableModel;
 
 /**
  * Work area for the Recall Manager at Sharin Motors.
- * For now it only shows who is logged in. The Recall Manager screens
- * (ReviewDefect, LaunchRecall, ReviewReimbursement, RecallReports) are added here in Phase 2.
+ * Shows every request waiting in Recall Operations (defect reports and
+ * reimbursements). This is the example for Phase 2 of how to receive a
+ * request: assign it to yourself, then move it to its next status.
+ * The Recall Manager's other screens (ReviewDefect, LaunchRecall,
+ * ReviewReimbursement, RecallReports) are added here in Phase 2.
  *
  * @author Christopher Ogden (NUID 003959375)
  */
@@ -36,6 +43,7 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         this.system = system;
 
         displayUserInfo();
+        populateTable();
     }
 
     /**
@@ -55,6 +63,46 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Fills the table with every request in Recall Operations' queue.
+     * Column 0 holds the request itself (it shows its ID), so the buttons
+     * can get the request back from the selected row.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public void populateTable() {
+        DefaultTableModel model = (DefaultTableModel) tblQueue.getModel();
+        model.setRowCount(0);
+
+        if (organization == null) {
+            return;
+        }
+
+        for (WorkRequest request : organization.getWorkQueue().getWorkRequestList()) {
+            Object[] row = new Object[6];
+            row[0] = request;
+            row[1] = request.getClass().getSimpleName().replace("Request", "");
+            row[2] = request.getMessage();
+            row[3] = request.getSender() == null ? "-" : request.getSender().getUsername();
+            row[4] = request.getReceiver() == null ? "Not assigned" : request.getReceiver().getUsername();
+            row[5] = request.getStatus();
+            model.addRow(row);
+        }
+    }
+
+    /**
+     * Returns the request in the selected table row, or null (with a
+     * message) when no row is selected.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private WorkRequest getSelectedRequest() {
+        int selectedRow = tblQueue.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a request first.");
+            return null;
+        }
+        return (WorkRequest) tblQueue.getValueAt(selectedRow, 0);
+    }
+
     /** This method is called from within the constructor to
      * initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is
@@ -71,6 +119,11 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         lblOrganizationValue = new javax.swing.JLabel();
         lblUser = new javax.swing.JLabel();
         lblUserValue = new javax.swing.JLabel();
+        scrollQueue = new javax.swing.JScrollPane();
+        tblQueue = new javax.swing.JTable();
+        btnAssignToMe = new javax.swing.JButton();
+        btnStartReview = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -98,10 +151,120 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
 
         lblUserValue.setText("-");
         add(lblUserValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 160, 250, -1));
+
+        tblQueue.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Request ID", "Type", "Message", "Sent By", "Assigned To", "Status"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollQueue.setViewportView(tblQueue);
+
+        add(scrollQueue, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 200, 720, 200));
+
+        btnAssignToMe.setText("Assign to Me");
+        btnAssignToMe.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAssignToMeActionPerformed(evt);
+            }
+        });
+        add(btnAssignToMe, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 420, 140, -1));
+
+        btnStartReview.setText("Start Review");
+        btnStartReview.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnStartReviewActionPerformed(evt);
+            }
+        });
+        add(btnStartReview, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 420, 140, -1));
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 420, 100, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    /**
+     * Makes the logged-in Recall Manager the person working on the selected
+     * request. A request that someone already has cannot be taken.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void btnAssignToMeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignToMeActionPerformed
+        WorkRequest request = getSelectedRequest();
+        if (request == null) {
+            return;
+        }
+        if (request.getReceiver() != null) {
+            JOptionPane.showMessageDialog(this, "This request is already assigned to " + request.getReceiver().getUsername() + ".");
+            return;
+        }
+
+        request.setReceiver(account);
+        populateTable();
+    }//GEN-LAST:event_btnAssignToMeActionPerformed
+
+    /**
+     * Moves the selected defect report from Submitted to Under Review.
+     * Only works for a defect report that is assigned to the logged-in user.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void btnStartReviewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStartReviewActionPerformed
+        WorkRequest request = getSelectedRequest();
+        if (request == null) {
+            return;
+        }
+        if (!(request instanceof DefectReportRequest)) {
+            JOptionPane.showMessageDialog(this, "Start Review is for defect reports only.");
+            return;
+        }
+        if (request.getReceiver() != account) {
+            JOptionPane.showMessageDialog(this, "Please assign this report to yourself first.");
+            return;
+        }
+
+        DefectReportRequest report = (DefectReportRequest) request;
+        if (!report.getStatus().equals(DefectReportRequest.Status.Submitted.getValue())) {
+            JOptionPane.showMessageDialog(this, "Only a Submitted report can be started. This one is " + report.getStatus() + ".");
+            return;
+        }
+
+        report.setStatus(DefectReportRequest.Status.UnderReview);
+        populateTable();
+    }//GEN-LAST:event_btnStartReviewActionPerformed
+
+    /**
+     * Reloads the table to show the latest requests and statuses.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        populateTable();
+    }//GEN-LAST:event_btnRefreshActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAssignToMe;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnStartReview;
     private javax.swing.JLabel lblEnterprise;
     private javax.swing.JLabel lblEnterpriseValue;
     private javax.swing.JLabel lblOrganization;
@@ -109,5 +272,7 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblUser;
     private javax.swing.JLabel lblUserValue;
+    private javax.swing.JScrollPane scrollQueue;
+    private javax.swing.JTable tblQueue;
     // End of variables declaration//GEN-END:variables
 }

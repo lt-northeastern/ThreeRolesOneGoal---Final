@@ -4,12 +4,17 @@ import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
+import Business.WorkQueue.DefectReportRequest;
+import Business.WorkQueue.WorkRequest;
+import java.awt.CardLayout;
 import javax.swing.JPanel;
+import javax.swing.table.DefaultTableModel;
 
 /**
  * Work area for the Safety Engineer at Sharin Motors.
- * For now it only shows who is logged in. The Safety Engineer screens
- * (ReportDefect, DefectStatus) are added here in Phase 2.
+ * Shows the defect reports this engineer has sent and their status, and
+ * opens the Report Defect screen. This is the example screen for Phase 2:
+ * it shows how a work area lists requests and opens another screen.
  *
  * @author Christopher Ogden (NUID 003959375)
  */
@@ -36,6 +41,7 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
         this.system = system;
 
         displayUserInfo();
+        populateTable();
     }
 
     /**
@@ -55,6 +61,40 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Fills the table with the defect reports this engineer has sent.
+     * Column 0 holds the request itself (it shows its ID), so other code
+     * can get the request back from the selected row.
+     * Public so the Report Defect screen can refresh it when going back.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public void populateTable() {
+        DefaultTableModel model = (DefaultTableModel) tblDefectReports.getModel();
+        model.setRowCount(0);
+
+        if (account == null) {
+            return;
+        }
+
+        for (WorkRequest request : account.getWorkQueue().getWorkRequestList()) {
+            if (request instanceof DefectReportRequest) {
+                DefectReportRequest report = (DefectReportRequest) request;
+                Object[] row = new Object[5];
+                row[0] = report;
+                row[1] = report.getPartName();
+                row[2] = report.getSeverity();
+                row[3] = report.getStatus();
+                if (report.getReceiver() == null) {
+                    row[4] = "Not assigned yet";
+                }
+                else {
+                    row[4] = report.getReceiver().getUsername();
+                }
+                model.addRow(row);
+            }
+        }
+    }
+
     /** This method is called from within the constructor to
      * initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is
@@ -71,6 +111,10 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
         lblOrganizationValue = new javax.swing.JLabel();
         lblUser = new javax.swing.JLabel();
         lblUserValue = new javax.swing.JLabel();
+        scrollDefectReports = new javax.swing.JScrollPane();
+        tblDefectReports = new javax.swing.JTable();
+        btnReportDefect = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -98,10 +142,74 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
 
         lblUserValue.setText("-");
         add(lblUserValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 160, 250, -1));
+
+        tblDefectReports.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Report ID", "Part Name", "Severity", "Status", "Reviewed By"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollDefectReports.setViewportView(tblDefectReports);
+
+        add(scrollDefectReports, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 200, 640, 200));
+
+        btnReportDefect.setText("Report Defect");
+        btnReportDefect.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReportDefectActionPerformed(evt);
+            }
+        });
+        add(btnReportDefect, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 420, 150, -1));
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 420, 100, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    /**
+     * Opens the Report Defect screen in the same window.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void btnReportDefectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReportDefectActionPerformed
+        ReportDefectJPanel reportDefectJPanel = new ReportDefectJPanel(userProcessContainer, account, enterprise, system);
+        userProcessContainer.add("ReportDefectJPanel", reportDefectJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.next(userProcessContainer);
+    }//GEN-LAST:event_btnReportDefectActionPerformed
+
+    /**
+     * Reloads the table to show the latest status of each report.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        populateTable();
+    }//GEN-LAST:event_btnRefreshActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnReportDefect;
     private javax.swing.JLabel lblEnterprise;
     private javax.swing.JLabel lblEnterpriseValue;
     private javax.swing.JLabel lblOrganization;
@@ -109,5 +217,7 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblUser;
     private javax.swing.JLabel lblUserValue;
+    private javax.swing.JScrollPane scrollDefectReports;
+    private javax.swing.JTable tblDefectReports;
     // End of variables declaration//GEN-END:variables
 }
