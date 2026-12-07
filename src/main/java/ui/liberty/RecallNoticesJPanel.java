@@ -217,16 +217,9 @@ public class RecallNoticesJPanel extends javax.swing.JPanel {
                 "Recall ID", "Defective Part", "Status", "Cars Repaired", "Repair Deadline", "Parts Arrived", "Assigned To"
             }
         ) {
-            Class[] types = new Class [] {
-                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
-            };
             boolean[] canEdit = new boolean [] {
                 false, false, false, false, false, false, false
             };
-
-            public Class getColumnClass(int columnIndex) {
-                return types [columnIndex];
-            }
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];

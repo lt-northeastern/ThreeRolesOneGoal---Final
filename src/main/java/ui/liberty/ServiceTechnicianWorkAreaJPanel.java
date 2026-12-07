@@ -158,16 +158,9 @@ public class ServiceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
                 "Repair Order", "Recall", "VIN", "Vehicle and Customer", "Status", "Assigned To"
             }
         ) {
-            Class[] types = new Class [] {
-                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
-            };
             boolean[] canEdit = new boolean [] {
                 false, false, false, false, false, false
             };
-
-            public Class getColumnClass(int columnIndex) {
-                return types [columnIndex];
-            }
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
