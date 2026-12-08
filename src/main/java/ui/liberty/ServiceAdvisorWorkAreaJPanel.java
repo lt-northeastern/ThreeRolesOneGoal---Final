@@ -4,14 +4,23 @@ import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
+import Business.WorkQueue.RecallNoticeRequest;
+import Business.WorkQueue.RepairOrderRequest;
+import Business.WorkQueue.ShipmentRequest;
+import Business.WorkQueue.WorkRequest;
+import java.awt.CardLayout;
 import javax.swing.JPanel;
+import javax.swing.table.DefaultTableModel;
 
 /**
  * Work area for the Service Advisor at Liberty Auto Group.
- * For now it only shows who is logged in. The Service Advisor screens
- * (RecallNotices, CreateRepairOrder, FileWarrantyClaim) are added here in Phase 2.
+ * Shows everything in the Service Department queue: recall notices from
+ * Sharin Motors, repair orders for the technicians, and parts shipments
+ * that Norte Parts has delivered. The buttons open the advisor's screens:
+ * Recall Notices, Create Repair Order and File Warranty Claim.
  *
- * @author Christopher Ogden (NUID 003959375)
+ * @author Christopher Ogden (NUID 003959375) - starting screen
+ * @author Hemanth Bezawada (NUID 002059527) - queue table and buttons
  */
 public class ServiceAdvisorWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -36,6 +45,8 @@ public class ServiceAdvisorWorkAreaJPanel extends javax.swing.JPanel {
         this.system = system;
 
         displayUserInfo();
+        tblQueue.getColumnModel().getColumn(2).setPreferredWidth(320);
+        populateTable();
     }
 
     /**
@@ -55,6 +66,63 @@ public class ServiceAdvisorWorkAreaJPanel extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Fills the table with every request in the Service Department queue.
+     * Column 0 holds the request itself (it shows its ID).
+     * Public so the screens opened from here can refresh it when going back.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    public void populateTable() {
+        DefaultTableModel model = (DefaultTableModel) tblQueue.getModel();
+        model.setRowCount(0);
+
+        if (organization == null) {
+            return;
+        }
+
+        for (WorkRequest request : organization.getWorkQueue().getWorkRequestList()) {
+            Object[] row = new Object[5];
+            row[0] = request;
+            row[1] = getTypeName(request);
+            row[2] = request.getMessage();
+            row[3] = request.getStatus();
+            if (request.getReceiver() == null) {
+                row[4] = "Not assigned";
+            }
+            else {
+                row[4] = request.getReceiver().getUsername();
+            }
+            model.addRow(row);
+        }
+    }
+
+    /**
+     * Returns a short, readable name for the kind of request.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private String getTypeName(WorkRequest request) {
+        if (request instanceof RecallNoticeRequest) {
+            return "Recall Notice";
+        }
+        if (request instanceof RepairOrderRequest) {
+            return "Repair Order";
+        }
+        if (request instanceof ShipmentRequest) {
+            return "Parts Shipment";
+        }
+        return "Other";
+    }
+
+    /**
+     * Shows a screen in the same window, on top of this work area.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private void openScreen(String name, JPanel screen) {
+        userProcessContainer.add(name, screen);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.next(userProcessContainer);
+    }
+
     /** This method is called from within the constructor to
      * initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is
@@ -71,6 +139,12 @@ public class ServiceAdvisorWorkAreaJPanel extends javax.swing.JPanel {
         lblOrganizationValue = new javax.swing.JLabel();
         lblUser = new javax.swing.JLabel();
         lblUserValue = new javax.swing.JLabel();
+        scrollQueue = new javax.swing.JScrollPane();
+        tblQueue = new javax.swing.JTable();
+        btnRecallNotices = new javax.swing.JButton();
+        btnCreateRepairOrder = new javax.swing.JButton();
+        btnFileWarrantyClaim = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -98,10 +172,101 @@ public class ServiceAdvisorWorkAreaJPanel extends javax.swing.JPanel {
 
         lblUserValue.setText("-");
         add(lblUserValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 160, 250, -1));
+
+        tblQueue.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "ID", "Type", "Details", "Status", "Assigned To"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollQueue.setViewportView(tblQueue);
+
+        add(scrollQueue, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 200, 820, 200));
+
+        btnRecallNotices.setText("Recall Notices");
+        btnRecallNotices.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRecallNoticesActionPerformed(evt);
+            }
+        });
+        add(btnRecallNotices, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 420, 150, -1));
+
+        btnCreateRepairOrder.setText("Create Repair Order");
+        btnCreateRepairOrder.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCreateRepairOrderActionPerformed(evt);
+            }
+        });
+        add(btnCreateRepairOrder, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 420, 170, -1));
+
+        btnFileWarrantyClaim.setText("File Warranty Claim");
+        btnFileWarrantyClaim.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnFileWarrantyClaimActionPerformed(evt);
+            }
+        });
+        add(btnFileWarrantyClaim, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 420, 170, -1));
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 420, 100, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    /**
+     * Opens the Recall Notices screen, where the advisor acknowledges recalls.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private void btnRecallNoticesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRecallNoticesActionPerformed
+        RecallNoticesJPanel recallNoticesJPanel = new RecallNoticesJPanel(userProcessContainer, account, organization);
+        openScreen("RecallNoticesJPanel", recallNoticesJPanel);
+    }//GEN-LAST:event_btnRecallNoticesActionPerformed
+
+    /**
+     * Opens the Create Repair Order screen.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private void btnCreateRepairOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCreateRepairOrderActionPerformed
+        CreateRepairOrderJPanel createRepairOrderJPanel = new CreateRepairOrderJPanel(userProcessContainer, account, organization, system);
+        openScreen("CreateRepairOrderJPanel", createRepairOrderJPanel);
+    }//GEN-LAST:event_btnCreateRepairOrderActionPerformed
+
+    /**
+     * Opens the File Warranty Claim screen.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private void btnFileWarrantyClaimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFileWarrantyClaimActionPerformed
+        FileWarrantyClaimJPanel fileWarrantyClaimJPanel = new FileWarrantyClaimJPanel(userProcessContainer, account, organization, enterprise, system);
+        openScreen("FileWarrantyClaimJPanel", fileWarrantyClaimJPanel);
+    }//GEN-LAST:event_btnFileWarrantyClaimActionPerformed
+
+    /**
+     * Reloads the table to show the latest requests and statuses.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        populateTable();
+    }//GEN-LAST:event_btnRefreshActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCreateRepairOrder;
+    private javax.swing.JButton btnFileWarrantyClaim;
+    private javax.swing.JButton btnRecallNotices;
+    private javax.swing.JButton btnRefresh;
     private javax.swing.JLabel lblEnterprise;
     private javax.swing.JLabel lblEnterpriseValue;
     private javax.swing.JLabel lblOrganization;
@@ -109,5 +274,7 @@ public class ServiceAdvisorWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblUser;
     private javax.swing.JLabel lblUserValue;
+    private javax.swing.JScrollPane scrollQueue;
+    private javax.swing.JTable tblQueue;
     // End of variables declaration//GEN-END:variables
 }

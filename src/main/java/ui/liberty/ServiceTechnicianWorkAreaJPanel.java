@@ -4,14 +4,20 @@ import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
+import Business.WorkQueue.RepairOrderRequest;
+import Business.WorkQueue.WorkRequest;
+import java.awt.CardLayout;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.table.DefaultTableModel;
 
 /**
  * Work area for the Service Technician at Liberty Auto Group.
- * For now it only shows who is logged in. The Service Technician screens
- * (ProcessRepair) are added here in Phase 2.
+ * Shows the repair orders in the Service Department queue and opens the
+ * Process Repair screen for the selected one.
  *
- * @author Christopher Ogden (NUID 003959375)
+ * @author Christopher Ogden (NUID 003959375) - starting screen
+ * @author Hemanth Bezawada (NUID 002059527) - repair table and buttons
  */
 public class ServiceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -36,6 +42,8 @@ public class ServiceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
         this.system = system;
 
         displayUserInfo();
+        tblRepairs.getColumnModel().getColumn(3).setPreferredWidth(280);
+        populateTable();
     }
 
     /**
@@ -55,6 +63,45 @@ public class ServiceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Fills the table with the repair orders in the Service Department queue.
+     * Column 0 holds the repair order itself (it shows its ID).
+     * Public so the Process Repair screen can refresh it when going back.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    public void populateTable() {
+        DefaultTableModel model = (DefaultTableModel) tblRepairs.getModel();
+        model.setRowCount(0);
+
+        if (organization == null) {
+            return;
+        }
+
+        for (WorkRequest request : organization.getWorkQueue().getWorkRequestList()) {
+            if (request instanceof RepairOrderRequest) {
+                RepairOrderRequest repair = (RepairOrderRequest) request;
+                Object[] row = new Object[6];
+                row[0] = repair;
+                if (repair.getRecallNotice() == null) {
+                    row[1] = "-";
+                }
+                else {
+                    row[1] = repair.getRecallNotice().getRecallCampaignId();
+                }
+                row[2] = repair.getVin();
+                row[3] = repair.getMessage();
+                row[4] = repair.getStatus();
+                if (repair.getReceiver() == null) {
+                    row[5] = "Not assigned";
+                }
+                else {
+                    row[5] = repair.getReceiver().getUsername();
+                }
+                model.addRow(row);
+            }
+        }
+    }
+
     /** This method is called from within the constructor to
      * initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is
@@ -71,6 +118,10 @@ public class ServiceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
         lblOrganizationValue = new javax.swing.JLabel();
         lblUser = new javax.swing.JLabel();
         lblUserValue = new javax.swing.JLabel();
+        scrollRepairs = new javax.swing.JScrollPane();
+        tblRepairs = new javax.swing.JTable();
+        btnProcessRepair = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -98,10 +149,74 @@ public class ServiceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
 
         lblUserValue.setText("-");
         add(lblUserValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 160, 250, -1));
+
+        tblRepairs.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Repair Order", "Recall", "VIN", "Vehicle and Customer", "Status", "Assigned To"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollRepairs.setViewportView(tblRepairs);
+
+        add(scrollRepairs, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 200, 820, 200));
+
+        btnProcessRepair.setText("Process Repair");
+        btnProcessRepair.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnProcessRepairActionPerformed(evt);
+            }
+        });
+        add(btnProcessRepair, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 420, 150, -1));
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 420, 100, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    /**
+     * Opens the Process Repair screen for the selected repair order.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private void btnProcessRepairActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProcessRepairActionPerformed
+        int selectedRow = tblRepairs.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a repair order first.");
+            return;
+        }
+
+        RepairOrderRequest repair = (RepairOrderRequest) tblRepairs.getValueAt(selectedRow, 0);
+        ProcessRepairJPanel processRepairJPanel = new ProcessRepairJPanel(userProcessContainer, account, repair);
+        userProcessContainer.add("ProcessRepairJPanel", processRepairJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.next(userProcessContainer);
+    }//GEN-LAST:event_btnProcessRepairActionPerformed
+
+    /**
+     * Reloads the table to show the latest repair orders and statuses.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        populateTable();
+    }//GEN-LAST:event_btnRefreshActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnProcessRepair;
+    private javax.swing.JButton btnRefresh;
     private javax.swing.JLabel lblEnterprise;
     private javax.swing.JLabel lblEnterpriseValue;
     private javax.swing.JLabel lblOrganization;
@@ -109,5 +224,7 @@ public class ServiceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblUser;
     private javax.swing.JLabel lblUserValue;
+    private javax.swing.JScrollPane scrollRepairs;
+    private javax.swing.JTable tblRepairs;
     // End of variables declaration//GEN-END:variables
 }
