@@ -84,6 +84,9 @@ public class ConfigureASystem {
         // Requests waiting in every queue, so each screen has data to work with
         createSampleRequests(system);
 
+        // Extra test data from DataFaker (Liberty owner's platform feature)
+        FakerDataGenerator.generate(system);
+
         return system;
     }
 
