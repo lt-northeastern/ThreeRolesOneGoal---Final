@@ -28,4 +28,17 @@ public class EmployeeDirectory {
         employeeList.add(employee);
         return employee;
     }
+
+    /**
+     * Creates an employee with full details (used by Manage Employees,
+     * which checks the values before calling this).
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    public Employee createEmployee(String name, String email, String phone, int age){
+        Employee employee = createEmployee(name);
+        employee.setEmail(email);
+        employee.setPhone(phone);
+        employee.setAge(age);
+        return employee;
+    }
 }
