@@ -26,6 +26,16 @@ public class Employee {
         return id;
     }
 
+    /**
+     * Sets the ID the next new employee gets. The counter is not saved in
+     * Databank.db4o, so EcoSystem.restoreIdCounters() calls this after a
+     * reload to keep new IDs above the saved ones.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    public static void setNextId(int nextId) {
+        count = nextId;
+    }
+
     public void setName(String name) {
         this.name = name;
     }
