@@ -5,6 +5,7 @@ import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.DefectReportRequest;
+import Business.WorkQueue.RecallNoticeRequest;
 import Business.WorkQueue.WorkRequest;
 import java.awt.CardLayout;
 import javax.swing.JOptionPane;
@@ -17,8 +18,9 @@ import javax.swing.table.DefaultTableModel;
  * reimbursements). This is the example for Phase 2 of how to receive a
  * request: assign it to yourself, then move it to its next status.
  * Review Defect opens a defect report so the Recall Manager can approve
- * the recall or reject it. LaunchRecall, ReviewReimbursement and the
- * Reports button are added next.
+ * the recall or reject it. Launch Recall sends an approved recall to the
+ * dealer and orders the parts from Norte Parts. ReviewReimbursement and
+ * the Reports button are added next.
  *
  * @author Christopher Ogden (NUID 003959375)
  */
@@ -105,6 +107,68 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         return (WorkRequest) tblQueue.getValueAt(selectedRow, 0);
     }
 
+    /**
+     * Returns true when two defect reports look like the same problem:
+     * the same part number or part name, or the same model with model
+     * years that overlap.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private boolean isSimilar(DefectReportRequest report, DefectReportRequest other) {
+        boolean samePart = report.getPartNumber().equalsIgnoreCase(other.getPartNumber())
+                || report.getPartName().equalsIgnoreCase(other.getPartName());
+        boolean sameModel = report.getAffectedModel().equalsIgnoreCase(other.getAffectedModel());
+        boolean yearsOverlap = report.getModelYearFrom() <= other.getModelYearTo()
+                && other.getModelYearFrom() <= report.getModelYearTo();
+        return samePart || (sameModel && yearsOverlap);
+    }
+
+    /**
+     * Returns the recall already launched for this report, or null if none.
+     * Recall notices go to the dealer's Service Department, so that queue
+     * is the one to check.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private RecallNoticeRequest findRecall(DefectReportRequest report) {
+        Organization serviceDepartment = system.findOrganization(Organization.Type.ServiceDepartment);
+        if (serviceDepartment == null) {
+            return null;
+        }
+        for (WorkRequest request : serviceDepartment.getWorkQueue().getWorkRequestList()) {
+            if (request instanceof RecallNoticeRequest) {
+                RecallNoticeRequest recall = (RecallNoticeRequest) request;
+                if (recall.getDefectReport() == report) {
+                    return recall;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Lists the other defect reports in Recall Operations that look like
+     * the same problem, one per line, with their status and any recall
+     * they already have. Returns an empty string when there are none.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private String listSimilarReports(DefectReportRequest report) {
+        String list = "";
+        for (WorkRequest request : organization.getWorkQueue().getWorkRequestList()) {
+            if (request instanceof DefectReportRequest && request != report) {
+                DefectReportRequest other = (DefectReportRequest) request;
+                if (isSimilar(report, other)) {
+                    list = list + "  " + other + "  " + other.getPartName() + ", " + other.getAffectedModel() + " "
+                            + other.getModelYearFrom() + "-" + other.getModelYearTo() + "  (" + other.getStatus();
+                    RecallNoticeRequest recall = findRecall(other);
+                    if (recall != null) {
+                        list = list + ", recall " + recall;
+                    }
+                    list = list + ")\n";
+                }
+            }
+        }
+        return list;
+    }
+
     /** This method is called from within the constructor to
      * initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is
@@ -127,6 +191,7 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         btnStartReview = new javax.swing.JButton();
         btnRefresh = new javax.swing.JButton();
         btnReviewDefect = new javax.swing.JButton();
+        btnLaunchRecall = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -206,6 +271,14 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
         add(btnReviewDefect, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 460, 140, -1));
+
+        btnLaunchRecall.setText("Launch Recall");
+        btnLaunchRecall.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLaunchRecallActionPerformed(evt);
+            }
+        });
+        add(btnLaunchRecall, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 460, 140, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -238,6 +311,8 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
     /**
      * Moves the selected defect report from Submitted to Under Review.
      * Only works for a defect report that is assigned to the logged-in user.
+     * Before asking for confirmation it lists any similar reports already
+     * on file, so the same problem does not end up with two recalls.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private void btnStartReviewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStartReviewActionPerformed
@@ -260,8 +335,24 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
 
+        // Check for similar reports first, then ask before changing the status
+        String similarReports = listSimilarReports(report);
+        String question = "Start reviewing " + report + " (" + report.getPartName() + ", " + report.getAffectedModel() + " "
+                + report.getModelYearFrom() + "-" + report.getModelYearTo() + ", " + report.getSeverity() + ")?\n\n";
+        if (similarReports.isEmpty()) {
+            question = question + "No similar reports are on file.";
+        } else {
+            question = question + "Similar reports already on file:\n" + similarReports
+                    + "\nCheck these so the same problem does not get two recalls.";
+        }
+        int answer = JOptionPane.showConfirmDialog(this, question, "Start Review", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+
         report.setStatus(DefectReportRequest.Status.UnderReview);
         populateTable();
+        JOptionPane.showMessageDialog(this, report + " is now Under Review.\nNext, click Review Defect to approve the recall or reject it.");
     }//GEN-LAST:event_btnStartReviewActionPerformed
 
     /**
@@ -293,9 +384,22 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         layout.next(userProcessContainer);
     }//GEN-LAST:event_btnReviewDefectActionPerformed
 
+    /**
+     * Opens the Launch Recall screen, which lists the approved defects that
+     * do not have a recall yet.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void btnLaunchRecallActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLaunchRecallActionPerformed
+        LaunchRecallJPanel launchRecallJPanel = new LaunchRecallJPanel(userProcessContainer, account, system);
+        userProcessContainer.add("LaunchRecallJPanel", launchRecallJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.next(userProcessContainer);
+    }//GEN-LAST:event_btnLaunchRecallActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAssignToMe;
+    private javax.swing.JButton btnLaunchRecall;
     private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnReviewDefect;
     private javax.swing.JButton btnStartReview;
