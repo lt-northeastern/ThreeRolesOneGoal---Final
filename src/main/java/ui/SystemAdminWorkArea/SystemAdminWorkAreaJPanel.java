@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package ui.SystemAdminWorkArea;
 
 import Business.EcoSystem;
@@ -10,220 +5,258 @@ import Business.Enterprise.Enterprise;
 import Business.Network.Network;
 import Business.Organization.Organization;
 import java.awt.CardLayout;
-import java.util.ArrayList;
 import javax.swing.JPanel;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 
 /**
+ * Work area for the System Admin: a tree of every network, enterprise and
+ * organization, buttons to manage networks, enterprises and their admins,
+ * and a summary of the whole system.
+ * Started from the EcoSystemDemo template; rebuilt to match the other
+ * screens, with the summary added.
  *
- * @author MyPC1
+ * @author Christopher Ogden (NUID 003959375)
  */
 public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
 
-    /**
-     * Creates new form SystemAdminWorkAreaJPanel
-     */
     JPanel userProcessContainer;
     EcoSystem ecosystem;
-    public SystemAdminWorkAreaJPanel(JPanel userProcessContainer,EcoSystem ecosystem) {
+
+    /**
+     * Creates the work area, saves the screen container and the system,
+     * then shows the tree and the summary.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public SystemAdminWorkAreaJPanel(JPanel userProcessContainer, EcoSystem ecosystem) {
         initComponents();
-        this.userProcessContainer=userProcessContainer;
-        this.ecosystem=ecosystem;
+        this.userProcessContainer = userProcessContainer;
+        this.ecosystem = ecosystem;
+
         populateTree();
     }
-    
-    public void populateTree(){
-        DefaultTreeModel model=(DefaultTreeModel)jTree.getModel();
-        ArrayList<Network> networkList=ecosystem.getNetworkList();
-        ArrayList<Enterprise> enterpriseList;
-        ArrayList<Organization> organizationList;
-        
-        Network network;
-        Enterprise enterprise;
-        Organization organization;
-        
-        DefaultMutableTreeNode networks=new DefaultMutableTreeNode("Networks");
-        DefaultMutableTreeNode root=(DefaultMutableTreeNode)model.getRoot();
-        root.removeAllChildren();
-        root.insert(networks, 0);
-        
-        DefaultMutableTreeNode networkNode;
-        DefaultMutableTreeNode enterpriseNode;
-        DefaultMutableTreeNode organizationNode;
-        
-        for(int i=0;i<networkList.size();i++){
-            network=networkList.get(i);
-            networkNode=new DefaultMutableTreeNode(network.getName());
-            networks.insert(networkNode, i);
-            
-            enterpriseList=network.getEnterpriseDirectory().getEnterpriseList();
-            for(int j=0; j<enterpriseList.size();j++){
-                enterprise=enterpriseList.get(j);
-                enterpriseNode=new DefaultMutableTreeNode(enterprise.getName());
-                networkNode.insert(enterpriseNode, j);
-                
-                organizationList=enterprise.getOrganizationDirectory().getOrganizationList();
-                for(int k=0;k<organizationList.size();k++){
-                    organization=organizationList.get(i);
-                    organizationNode=new DefaultMutableTreeNode(organization.getName());
-                    enterpriseNode.insert(organizationNode, k);
+
+    /**
+     * Rebuilds the tree (networks, then their enterprises, then their
+     * organizations), opens every branch, and refreshes the summary. The
+     * Manage screens call this when they go back, so the tree is always
+     * up to date.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public void populateTree() {
+        DefaultMutableTreeNode root = new DefaultMutableTreeNode("Networks");
+        for (Network network : ecosystem.getNetworkList()) {
+            DefaultMutableTreeNode networkNode = new DefaultMutableTreeNode(network.getName());
+            root.add(networkNode);
+            for (Enterprise enterprise : network.getEnterpriseDirectory().getEnterpriseList()) {
+                DefaultMutableTreeNode enterpriseNode = new DefaultMutableTreeNode(
+                        enterprise.getName() + " (" + enterprise.getEnterpriseType().getValue() + ")");
+                networkNode.add(enterpriseNode);
+                for (Organization organization : enterprise.getOrganizationDirectory().getOrganizationList()) {
+                    enterpriseNode.add(new DefaultMutableTreeNode(organization.getName()));
                 }
             }
         }
-        model.reload();
+        jTree.setModel(new DefaultTreeModel(root));
+        for (int row = 0; row < jTree.getRowCount(); row++) {
+            jTree.expandRow(row);
+        }
+        showSummary();
     }
+
     /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
+     * Counts the networks, enterprises, organizations, user accounts (system
+     * admins, enterprise admins and every organization's logins) and the
+     * requests waiting in every organization's queue.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void showSummary() {
+        int enterprises = 0;
+        int organizations = 0;
+        int logins = ecosystem.getUserAccountDirectory().getUserAccountList().size();
+        int requests = 0;
+        for (Network network : ecosystem.getNetworkList()) {
+            for (Enterprise enterprise : network.getEnterpriseDirectory().getEnterpriseList()) {
+                enterprises++;
+                logins = logins + enterprise.getUserAccountDirectory().getUserAccountList().size();
+                for (Organization organization : enterprise.getOrganizationDirectory().getOrganizationList()) {
+                    organizations++;
+                    logins = logins + organization.getUserAccountDirectory().getUserAccountList().size();
+                    requests = requests + organization.getWorkQueue().getWorkRequestList().size();
+                }
+            }
+        }
+        lblNetworksValue.setText(String.valueOf(ecosystem.getNetworkList().size()));
+        lblEnterprisesValue.setText(String.valueOf(enterprises));
+        lblOrganizationsValue.setText(String.valueOf(organizations));
+        lblLoginsValue.setText(String.valueOf(logins));
+        lblRequestsValue.setText(String.valueOf(requests));
+    }
+
+    /** This method is called from within the constructor to
+     * initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is
+     * always regenerated by the Form Editor.
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jSplitPane = new javax.swing.JSplitPane();
-        jPanel1 = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
+        lblTitle = new javax.swing.JLabel();
+        lblStructure = new javax.swing.JLabel();
+        scrollTree = new javax.swing.JScrollPane();
         jTree = new javax.swing.JTree();
-        jPanel2 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        lblSelectedNode = new javax.swing.JLabel();
+        lblManage = new javax.swing.JLabel();
         btnManageNetwork = new javax.swing.JButton();
         btnManageEnterprise = new javax.swing.JButton();
         btnManageAdmin = new javax.swing.JButton();
+        lblSummary = new javax.swing.JLabel();
+        lblNetworks = new javax.swing.JLabel();
+        lblNetworksValue = new javax.swing.JLabel();
+        lblEnterprises = new javax.swing.JLabel();
+        lblEnterprisesValue = new javax.swing.JLabel();
+        lblOrganizations = new javax.swing.JLabel();
+        lblOrganizationsValue = new javax.swing.JLabel();
+        lblLogins = new javax.swing.JLabel();
+        lblLoginsValue = new javax.swing.JLabel();
+        lblRequests = new javax.swing.JLabel();
+        lblRequestsValue = new javax.swing.JLabel();
 
-        setLayout(new java.awt.BorderLayout());
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jTree.addTreeSelectionListener(new javax.swing.event.TreeSelectionListener() {
-            public void valueChanged(javax.swing.event.TreeSelectionEvent evt) {
-                jTreeValueChanged(evt);
-            }
-        });
-        jScrollPane1.setViewportView(jTree);
+        lblTitle.setFont(new java.awt.Font("Tahoma", 1, 24)); // NOI18N
+        lblTitle.setText("System Admin Work Area");
+        add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 40, -1, -1));
 
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 84, Short.MAX_VALUE)
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 395, Short.MAX_VALUE)
-        );
+        lblStructure.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
+        lblStructure.setText("Network Structure");
+        add(lblStructure, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 100, -1, -1));
 
-        jSplitPane.setLeftComponent(jPanel1);
+        scrollTree.setViewportView(jTree);
 
-        jLabel1.setText("Selected Node:");
+        add(scrollTree, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 130, 320, 380));
 
-        lblSelectedNode.setText("<View_selected_node>");
+        lblManage.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
+        lblManage.setText("Manage");
+        add(lblManage, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 100, -1, -1));
 
-        btnManageNetwork.setText("Manage Network");
+        btnManageNetwork.setText("Manage Networks");
         btnManageNetwork.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnManageNetworkActionPerformed(evt);
             }
         });
+        add(btnManageNetwork, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 130, 220, -1));
 
-        btnManageEnterprise.setText("Manage Enterprise");
+        btnManageEnterprise.setText("Manage Enterprises");
         btnManageEnterprise.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnManageEnterpriseActionPerformed(evt);
             }
         });
+        add(btnManageEnterprise, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 170, 220, -1));
 
-        btnManageAdmin.setText("Manage Enterprise Admin");
+        btnManageAdmin.setText("Manage Enterprise Admins");
         btnManageAdmin.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnManageAdminActionPerformed(evt);
             }
         });
+        add(btnManageAdmin, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 210, 220, -1));
 
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(37, 37, 37)
-                        .addComponent(jLabel1)
-                        .addGap(18, 18, 18)
-                        .addComponent(lblSelectedNode))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(91, 91, 91)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(btnManageAdmin)
-                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(btnManageEnterprise, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnManageNetwork, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))))
-                .addContainerGap(239, Short.MAX_VALUE))
-        );
+        lblSummary.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
+        lblSummary.setText("System Summary");
+        add(lblSummary, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 270, -1, -1));
 
-        jPanel2Layout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {btnManageAdmin, btnManageEnterprise, btnManageNetwork});
+        lblNetworks.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
+        lblNetworks.setText("Networks:");
+        add(lblNetworks, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 300, 150, -1));
 
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGap(25, 25, 25)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel1)
-                    .addComponent(lblSelectedNode))
-                .addGap(54, 54, 54)
-                .addComponent(btnManageNetwork)
-                .addGap(18, 18, 18)
-                .addComponent(btnManageEnterprise)
-                .addGap(18, 18, 18)
-                .addComponent(btnManageAdmin)
-                .addContainerGap(175, Short.MAX_VALUE))
-        );
+        lblNetworksValue.setText("0");
+        add(lblNetworksValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 300, 80, -1));
 
-        jSplitPane.setRightComponent(jPanel2);
+        lblEnterprises.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
+        lblEnterprises.setText("Enterprises:");
+        add(lblEnterprises, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 330, 150, -1));
 
-        add(jSplitPane, java.awt.BorderLayout.CENTER);
+        lblEnterprisesValue.setText("0");
+        add(lblEnterprisesValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 330, 80, -1));
+
+        lblOrganizations.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
+        lblOrganizations.setText("Organizations:");
+        add(lblOrganizations, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 360, 150, -1));
+
+        lblOrganizationsValue.setText("0");
+        add(lblOrganizationsValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 360, 80, -1));
+
+        lblLogins.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
+        lblLogins.setText("User Accounts:");
+        add(lblLogins, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 390, 150, -1));
+
+        lblLoginsValue.setText("0");
+        add(lblLoginsValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 390, 80, -1));
+
+        lblRequests.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
+        lblRequests.setText("Requests:");
+        add(lblRequests, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 420, 150, -1));
+
+        lblRequestsValue.setText("0");
+        add(lblRequestsValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 420, 80, -1));
     }// </editor-fold>//GEN-END:initComponents
 
+    /**
+     * Opens Manage Networks.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     private void btnManageNetworkActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageNetworkActionPerformed
-        ManageNetworkJPanel manageNetworkJPanel=new ManageNetworkJPanel(userProcessContainer, ecosystem);
-        userProcessContainer.add("manageNetworkJPanel",manageNetworkJPanel);
-        CardLayout layout=(CardLayout)userProcessContainer.getLayout();
+        ManageNetworkJPanel manageNetworkJPanel = new ManageNetworkJPanel(userProcessContainer, ecosystem);
+        userProcessContainer.add("ManageNetworkJPanel", manageNetworkJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
         layout.next(userProcessContainer);
     }//GEN-LAST:event_btnManageNetworkActionPerformed
 
+    /**
+     * Opens Manage Enterprises.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     private void btnManageEnterpriseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageEnterpriseActionPerformed
-        ManageEnterpriseJPanel manageEnterpriseJPanel=new ManageEnterpriseJPanel(userProcessContainer, ecosystem);
-        userProcessContainer.add("manageEnterpriseJPanel",manageEnterpriseJPanel);
-        CardLayout layout=(CardLayout)userProcessContainer.getLayout();
+        ManageEnterpriseJPanel manageEnterpriseJPanel = new ManageEnterpriseJPanel(userProcessContainer, ecosystem);
+        userProcessContainer.add("ManageEnterpriseJPanel", manageEnterpriseJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
         layout.next(userProcessContainer);
     }//GEN-LAST:event_btnManageEnterpriseActionPerformed
 
+    /**
+     * Opens Manage Enterprise Admins.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
     private void btnManageAdminActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageAdminActionPerformed
-        ManageEnterpriseAdminJPanel manageEnterpriseAdminJPanel=new ManageEnterpriseAdminJPanel(userProcessContainer, ecosystem);
-        userProcessContainer.add("manageEnterpriseAdminJPanel",manageEnterpriseAdminJPanel);
-        CardLayout layout=(CardLayout)userProcessContainer.getLayout();
+        ManageEnterpriseAdminJPanel manageEnterpriseAdminJPanel = new ManageEnterpriseAdminJPanel(userProcessContainer, ecosystem);
+        userProcessContainer.add("ManageEnterpriseAdminJPanel", manageEnterpriseAdminJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
         layout.next(userProcessContainer);
     }//GEN-LAST:event_btnManageAdminActionPerformed
-
-    private void jTreeValueChanged(javax.swing.event.TreeSelectionEvent evt) {//GEN-FIRST:event_jTreeValueChanged
-        
-        DefaultMutableTreeNode selectedNode= (DefaultMutableTreeNode)jTree.getLastSelectedPathComponent();
-        if(selectedNode!=null){
-            lblSelectedNode.setText(selectedNode.toString());
-        }
-    }//GEN-LAST:event_jTreeValueChanged
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnManageAdmin;
     private javax.swing.JButton btnManageEnterprise;
     private javax.swing.JButton btnManageNetwork;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JSplitPane jSplitPane;
     private javax.swing.JTree jTree;
-    private javax.swing.JLabel lblSelectedNode;
+    private javax.swing.JLabel lblEnterprises;
+    private javax.swing.JLabel lblEnterprisesValue;
+    private javax.swing.JLabel lblLogins;
+    private javax.swing.JLabel lblLoginsValue;
+    private javax.swing.JLabel lblManage;
+    private javax.swing.JLabel lblNetworks;
+    private javax.swing.JLabel lblNetworksValue;
+    private javax.swing.JLabel lblOrganizations;
+    private javax.swing.JLabel lblOrganizationsValue;
+    private javax.swing.JLabel lblRequests;
+    private javax.swing.JLabel lblRequestsValue;
+    private javax.swing.JLabel lblStructure;
+    private javax.swing.JLabel lblSummary;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JScrollPane scrollTree;
     // End of variables declaration//GEN-END:variables
 }

@@ -9,6 +9,7 @@ import Business.UserAccount.PasswordValidator;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.WorkRequest;
 import java.awt.CardLayout;
+import java.awt.Component;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
@@ -485,11 +486,15 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnClearActionPerformed
 
     /**
-     * Goes back to the Enterprise Admin work area.
+     * Goes back to the Enterprise Admin work area and refreshes its summary.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         container.remove(this);
+        Component[] componentArray = container.getComponents();
+        Component component = componentArray[componentArray.length - 1];
+        AdminWorkAreaJPanel workArea = (AdminWorkAreaJPanel) component;
+        workArea.showSummary();
         CardLayout layout = (CardLayout) container.getLayout();
         layout.previous(container);
     }//GEN-LAST:event_btnBackActionPerformed
