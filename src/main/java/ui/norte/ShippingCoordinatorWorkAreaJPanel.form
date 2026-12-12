@@ -119,7 +119,7 @@
                 <Column editable="false" title="Shipment" type="java.lang.Object"/>
                 <Column editable="false" title="Parts Order" type="java.lang.Object"/>
                 <Column editable="false" title="Batch" type="java.lang.Object"/>
-                <Column editable="true" title="Destination" type="java.lang.Object"/>
+                <Column editable="false" title="Destination" type="java.lang.Object"/>
                 <Column editable="false" title="Assigned To" type="java.lang.Object"/>
                 <Column editable="false" title="Status" type="java.lang.Object"/>
               </Table>

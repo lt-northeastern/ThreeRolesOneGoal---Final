@@ -47,6 +47,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
         btnMarkPassed = new javax.swing.JButton();
         btnMarkFailed = new javax.swing.JButton();
         btnStartInspecting = new javax.swing.JButton();
+        lblNextStep = new javax.swing.JLabel();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -123,6 +124,9 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
 
         btnStartInspecting.setText("Start Inspecting");
         add(btnStartInspecting, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 420, -1, -1));
+
+        lblNextStep.setText("-");
+        add(lblNextStep, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 70, 530, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtDefectsFoundActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDefectsFoundActionPerformed
@@ -145,6 +149,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblBatch;
     private javax.swing.JLabel lblBatchValue;
     private javax.swing.JLabel lblDefectsFound;
+    private javax.swing.JLabel lblNextStep;
     private javax.swing.JLabel lblNotes;
     private javax.swing.JLabel lblPartValue;
     private javax.swing.JLabel lblPartsOrderValue;
