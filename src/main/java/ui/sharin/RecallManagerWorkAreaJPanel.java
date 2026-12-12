@@ -6,6 +6,7 @@ import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.DefectReportRequest;
 import Business.WorkQueue.RecallNoticeRequest;
+import Business.WorkQueue.ReimbursementRequest;
 import Business.WorkQueue.WorkRequest;
 import java.awt.CardLayout;
 import javax.swing.JOptionPane;
@@ -19,8 +20,9 @@ import javax.swing.table.DefaultTableModel;
  * request: assign it to yourself, then move it to its next status.
  * Review Defect opens a defect report so the Recall Manager can approve
  * the recall or reject it. Launch Recall sends an approved recall to the
- * dealer and orders the parts from Norte Parts. ReviewReimbursement and
- * the Reports button are added next.
+ * dealer and orders the parts from Norte Parts. Review Reimbursement
+ * checks a dealer's invoice, then approves and pays it or rejects it.
+ * The Reports button is added once Norte Parts' reports screen is ready.
  *
  * @author Christopher Ogden (NUID 003959375)
  */
@@ -192,6 +194,7 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         btnRefresh = new javax.swing.JButton();
         btnReviewDefect = new javax.swing.JButton();
         btnLaunchRecall = new javax.swing.JButton();
+        btnReviewReimbursement = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -279,6 +282,14 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
         add(btnLaunchRecall, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 460, 140, -1));
+
+        btnReviewReimbursement.setText("Review Reimbursement");
+        btnReviewReimbursement.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReviewReimbursementActionPerformed(evt);
+            }
+        });
+        add(btnReviewReimbursement, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 460, 180, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -300,10 +311,13 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         request.setReceiver(account);
         populateTable();
 
-        // Confirm the assignment, and for a defect report say what to do next
+        // Confirm the assignment and say what to do next
         String message = request + " is now assigned to you (" + account.getUsername() + ").";
         if (request instanceof DefectReportRequest) {
             message = message + "\nNext, click Start Review.";
+        }
+        if (request instanceof ReimbursementRequest) {
+            message = message + "\nNext, click Review Reimbursement.";
         }
         JOptionPane.showMessageDialog(this, message);
     }//GEN-LAST:event_btnAssignToMeActionPerformed
@@ -321,7 +335,7 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
         if (!(request instanceof DefectReportRequest)) {
-            JOptionPane.showMessageDialog(this, "Start Review is for defect reports only.");
+            JOptionPane.showMessageDialog(this, "Start Review is for defect reports only.\nFor a reimbursement, click Review Reimbursement; opening it starts the review.");
             return;
         }
         if (request.getReceiver() != account) {
@@ -396,12 +410,35 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         layout.next(userProcessContainer);
     }//GEN-LAST:event_btnLaunchRecallActionPerformed
 
+    /**
+     * Opens the Review Reimbursement screen for the selected invoice, where
+     * the Recall Manager checks the dealer's claims, then approves and pays
+     * the invoice or rejects it.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void btnReviewReimbursementActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReviewReimbursementActionPerformed
+        WorkRequest request = getSelectedRequest();
+        if (request == null) {
+            return;
+        }
+        if (!(request instanceof ReimbursementRequest)) {
+            JOptionPane.showMessageDialog(this, "Review Reimbursement is for reimbursement invoices only.");
+            return;
+        }
+
+        ReviewReimbursementJPanel reviewReimbursementJPanel = new ReviewReimbursementJPanel(userProcessContainer, account, (ReimbursementRequest) request, system);
+        userProcessContainer.add("ReviewReimbursementJPanel", reviewReimbursementJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.next(userProcessContainer);
+    }//GEN-LAST:event_btnReviewReimbursementActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAssignToMe;
     private javax.swing.JButton btnLaunchRecall;
     private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnReviewDefect;
+    private javax.swing.JButton btnReviewReimbursement;
     private javax.swing.JButton btnStartReview;
     private javax.swing.JLabel lblEnterprise;
     private javax.swing.JLabel lblEnterpriseValue;
