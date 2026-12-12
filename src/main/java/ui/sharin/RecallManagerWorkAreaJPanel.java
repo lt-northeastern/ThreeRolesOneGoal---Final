@@ -6,6 +6,7 @@ import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.DefectReportRequest;
 import Business.WorkQueue.WorkRequest;
+import java.awt.CardLayout;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
@@ -15,8 +16,9 @@ import javax.swing.table.DefaultTableModel;
  * Shows every request waiting in Recall Operations (defect reports and
  * reimbursements). This is the example for Phase 2 of how to receive a
  * request: assign it to yourself, then move it to its next status.
- * The Recall Manager's other screens (ReviewDefect, LaunchRecall,
- * ReviewReimbursement, RecallReports) are added here in Phase 2.
+ * Review Defect opens a defect report so the Recall Manager can approve
+ * the recall or reject it. LaunchRecall, ReviewReimbursement and the
+ * Reports button are added next.
  *
  * @author Christopher Ogden (NUID 003959375)
  */
@@ -124,6 +126,7 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         btnAssignToMe = new javax.swing.JButton();
         btnStartReview = new javax.swing.JButton();
         btnRefresh = new javax.swing.JButton();
+        btnReviewDefect = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -195,11 +198,20 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
         add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 420, 100, -1));
+
+        btnReviewDefect.setText("Review Defect");
+        btnReviewDefect.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReviewDefectActionPerformed(evt);
+            }
+        });
+        add(btnReviewDefect, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 460, 140, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     /**
      * Makes the logged-in Recall Manager the person working on the selected
-     * request. A request that someone already has cannot be taken.
+     * request, then confirms it with a message. A request that someone
+     * already has cannot be taken.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private void btnAssignToMeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignToMeActionPerformed
@@ -214,6 +226,13 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
 
         request.setReceiver(account);
         populateTable();
+
+        // Confirm the assignment, and for a defect report say what to do next
+        String message = request + " is now assigned to you (" + account.getUsername() + ").";
+        if (request instanceof DefectReportRequest) {
+            message = message + "\nNext, click Start Review.";
+        }
+        JOptionPane.showMessageDialog(this, message);
     }//GEN-LAST:event_btnAssignToMeActionPerformed
 
     /**
@@ -253,10 +272,32 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         populateTable();
     }//GEN-LAST:event_btnRefreshActionPerformed
 
+    /**
+     * Opens the Review Defect screen for the selected defect report, where
+     * the Recall Manager approves the recall or rejects the report.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void btnReviewDefectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReviewDefectActionPerformed
+        WorkRequest request = getSelectedRequest();
+        if (request == null) {
+            return;
+        }
+        if (!(request instanceof DefectReportRequest)) {
+            JOptionPane.showMessageDialog(this, "Review Defect is for defect reports only.");
+            return;
+        }
+
+        ReviewDefectJPanel reviewDefectJPanel = new ReviewDefectJPanel(userProcessContainer, account, (DefectReportRequest) request);
+        userProcessContainer.add("ReviewDefectJPanel", reviewDefectJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.next(userProcessContainer);
+    }//GEN-LAST:event_btnReviewDefectActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAssignToMe;
     private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnReviewDefect;
     private javax.swing.JButton btnStartReview;
     private javax.swing.JLabel lblEnterprise;
     private javax.swing.JLabel lblEnterpriseValue;
