@@ -37,6 +37,16 @@ public class ConfigureASystem {
     // password rule (8+ characters, upper case, lower case, digit, symbol).
     private static final String DEMO_PASSWORD = "Demo@2025";
 
+    // The models Sharin Motors builds, and the code each one has in its VINs
+    private static final String[] MODELS = {"Sharin Kaze", "Sharin Hoshi", "Sharin Umi", "Sharin Sora"};
+    private static final String[] MODEL_CODES = {"4C5A1", "7H2B3", "6U1E2", "3S7D5"};
+    // The VIN letter for each model year from 2019 to 2026
+    // (VINs never use I, O, Q, U, Z or 0 for the year)
+    private static final String YEAR_CODES = "KLMNPRST";
+    private static final int FIRST_YEAR = 2019;
+    private static final int LAST_YEAR = 2025;
+    private static final int CARS_PER_YEAR = 3;
+
     /**
      * Builds the starting data the first time the app runs (when there is
      * no Databank.db4o file yet): the network, the three enterprises, their
@@ -81,11 +91,17 @@ public class ConfigureASystem {
         createUser(serviceDepartment, "Jake Miller", "service.tech", new ServiceTechnicianRole());
         createUser(warrantyClaims, "Olivia Brooks", "claims.processor", new ClaimsProcessorRole());
 
+        // Every car Sharin Motors has built (Launch Recall picks a recall's cars from these)
+        createVehicles(system);
+
         // Requests waiting in every queue, so each screen has data to work with
         createSampleRequests(system);
 
         // Extra test data from DataFaker (Liberty owner's platform feature)
         FakerDataGenerator.generate(system);
+
+        // The cars in the sample recalls are Sharin cars too
+        addRecallCarsToVehicles(system);
 
         return system;
     }
@@ -334,6 +350,60 @@ public class ConfigureASystem {
             }
         }
         return null;
+    }
+
+    /**
+     * Adds the sample cars: three of each model for every model year from
+     * 2019 to 2025 (84 cars). Each VIN is "JSR" (Sharin), the model's code,
+     * a check digit, the model-year letter, the plant "K" and a serial
+     * number, for example JSR4C5A10PK500016 is a 2023 Sharin Kaze.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private static void createVehicles(EcoSystem system){
+        int serialNumber = 500001;
+        for (int m = 0; m < MODELS.length; m++) {
+            for (int year = FIRST_YEAR; year <= LAST_YEAR; year++) {
+                for (int i = 0; i < CARS_PER_YEAR; i++) {
+                    String vin = "JSR" + MODEL_CODES[m] + "0" + YEAR_CODES.charAt(year - FIRST_YEAR) + "K" + serialNumber;
+                    system.getVehicleDirectory().createVehicle(vin, MODELS[m], year);
+                    serialNumber++;
+                }
+            }
+        }
+    }
+
+    /**
+     * Adds the cars of the sample recalls (from createSampleRequests and
+     * FakerDataGenerator) to the list of Sharin cars. Each car gets the
+     * model of the recall's defect, and the cars are spread over its model
+     * years. VINs that do not start with "JSR" are skipped because they
+     * are not Sharin cars (Faker adds a real Honda VIN to show the NHTSA
+     * lookup).
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private static void addRecallCarsToVehicles(EcoSystem system){
+        Organization serviceDepartment = system.findOrganization(Organization.Type.ServiceDepartment);
+        if (serviceDepartment == null) {
+            return;
+        }
+        for (WorkRequest request : serviceDepartment.getWorkQueue().getWorkRequestList()) {
+            if (request instanceof RecallNoticeRequest) {
+                RecallNoticeRequest recall = (RecallNoticeRequest) request;
+                DefectReportRequest defect = recall.getDefectReport();
+                if (defect == null) {
+                    continue;
+                }
+                int yearCount = defect.getModelYearTo() - defect.getModelYearFrom() + 1;
+                for (int i = 0; i < recall.getAffectedVins().size(); i++) {
+                    String vin = recall.getAffectedVins().get(i);
+                    boolean sharinCar = vin.startsWith("JSR");
+                    if (sharinCar && system.getVehicleDirectory().findVehicle(vin) == null) {
+                        int year = defect.getModelYearFrom() + (i % yearCount);
+                        system.getVehicleDirectory().createVehicle(vin, defect.getAffectedModel(), year);
+                    }
+                }
+            }
+        }
     }
 
     /**

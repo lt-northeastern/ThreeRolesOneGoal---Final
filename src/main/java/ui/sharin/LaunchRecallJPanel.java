@@ -5,6 +5,7 @@ import Business.Enterprise.Enterprise;
 import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
+import Business.Vehicle.Vehicle;
 import Business.Vin.VinLookupService;
 import Business.WorkQueue.DefectReportRequest;
 import Business.WorkQueue.PartsOrderRequest;
@@ -20,7 +21,8 @@ import javax.swing.JPanel;
 /**
  * Screen where the Recall Manager launches a recall for an approved defect.
  * In one step it sends a RecallNoticeRequest to the dealer's Service
- * Department (Liberty Auto Group) listing the affected cars, and a
+ * Department (Liberty Auto Group) listing the affected cars (filled in
+ * from Sharin's list of cars built), and a
  * PartsOrderRequest to Norte Parts' Production for the replacement parts.
  *
  * @author Christopher Ogden (NUID 003959375)
@@ -106,8 +108,11 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
     }
 
     /**
-     * Shows a one-line summary of the selected defect and suggests the
-     * replacement part number (the defective part's number plus "-R").
+     * Shows a one-line summary of the selected defect and its description,
+     * and suggests the replacement part number (the defective part's
+     * number plus "-R").
+     * Also fills the VIN box with every Sharin car of the defect's model
+     * and model years, and sets the quantity to one part per car.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private void showDefectSummary() {
@@ -115,20 +120,37 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
         if (report == null) {
             lblDefectSummaryValue.setText("No approved defects waiting. Approve one with Review Defect first.");
             txtPartNumber.setText("");
+            txtDescription.setText("");
+            txtVins.setText("");
+            txtQuantity.setText("");
             return;
         }
+        ArrayList<Vehicle> cars = system.getVehicleDirectory().findVehicles(report.getAffectedModel(),
+                report.getModelYearFrom(), report.getModelYearTo());
         lblDefectSummaryValue.setText(report.getPartName() + " (" + report.getSeverity() + "), "
-                + report.getAffectedModel() + " " + report.getModelYearFrom() + " to " + report.getModelYearTo());
+                + report.getAffectedModel() + " " + report.getModelYearFrom() + " to " + report.getModelYearTo()
+                + ": " + cars.size() + " cars built");
         txtPartNumber.setText(report.getPartNumber() + "-R");
+        txtDescription.setText(report.getDefectDescription());
+        txtDescription.setCaretPosition(0);
+
+        String vins = "";
+        for (Vehicle car : cars) {
+            vins = vins + car.getVin() + "\n";
+        }
+        txtVins.setText(vins);
+        txtVins.setCaretPosition(0);
+        txtQuantity.setText(String.valueOf(cars.size()));
     }
 
     /**
      * Reads the VIN box: one VIN per line, blank lines skipped, made upper
-     * case. Shows a message and returns null if any VIN is not valid or
-     * appears twice.
+     * case. Shows a message and returns null if any VIN is not valid,
+     * appears twice, is not a car Sharin built, or is a car this defect
+     * does not cover (another model, or a model year outside the range).
      * Written by: Christopher Ogden (NUID 003959375)
      */
-    private ArrayList<String> readVins() {
+    private ArrayList<String> readVins(DefectReportRequest report) {
         ArrayList<String> vins = new ArrayList<String>();
         String[] lines = txtVins.getText().split("\n");
         for (String line : lines) {
@@ -142,6 +164,16 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
             }
             if (vins.contains(vin)) {
                 JOptionPane.showMessageDialog(this, vin + " is listed twice.");
+                return null;
+            }
+            Vehicle car = system.getVehicleDirectory().findVehicle(vin);
+            if (car == null) {
+                JOptionPane.showMessageDialog(this, vin + " is not a car built by Sharin Motors.");
+                return null;
+            }
+            if (!car.matches(report.getAffectedModel(), report.getModelYearFrom(), report.getModelYearTo())) {
+                JOptionPane.showMessageDialog(this, vin + " is a " + car.getModelYear() + " " + car.getModel() + ".\nThis recall only covers the "
+                        + report.getAffectedModel() + " " + report.getModelYearFrom() + " to " + report.getModelYearTo() + ".");
                 return null;
             }
             vins.add(vin);
@@ -257,6 +289,9 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
         lblDefectReport = new javax.swing.JLabel();
         cmbDefectReport = new javax.swing.JComboBox();
         lblDefectSummaryValue = new javax.swing.JLabel();
+        lblDescription = new javax.swing.JLabel();
+        scrollDescription = new javax.swing.JScrollPane();
+        txtDescription = new javax.swing.JTextArea();
         lblDealer = new javax.swing.JLabel();
         cmbDealer = new javax.swing.JComboBox();
         lblVins = new javax.swing.JLabel();
@@ -302,14 +337,27 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
         lblDefectSummaryValue.setText("-");
         add(lblDefectSummaryValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 130, 540, -1));
 
+        lblDescription.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
+        lblDescription.setText("Description:");
+        add(lblDescription, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 160, 170, -1));
+
+        txtDescription.setEditable(false);
+        txtDescription.setColumns(20);
+        txtDescription.setLineWrap(true);
+        txtDescription.setRows(2);
+        txtDescription.setWrapStyleWord(true);
+        scrollDescription.setViewportView(txtDescription);
+
+        add(scrollDescription, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 160, 480, 45));
+
         lblDealer.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblDealer.setText("Dealer:");
-        add(lblDealer, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 165, 170, -1));
-        add(cmbDealer, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 165, 200, -1));
+        add(lblDealer, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 220, 170, -1));
+        add(cmbDealer, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 220, 200, -1));
 
         lblVins.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblVins.setText("Affected VINs:");
-        add(lblVins, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 200, 170, -1));
+        add(lblVins, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 255, 170, -1));
 
         txtVins.setColumns(20);
         txtVins.setLineWrap(true);
@@ -317,57 +365,57 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
         txtVins.setWrapStyleWord(true);
         scrollVins.setViewportView(txtVins);
 
-        add(scrollVins, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 200, 300, 100));
+        add(scrollVins, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 255, 300, 100));
 
         lblVinsHint.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        lblVinsHint.setText("One VIN per line");
-        add(lblVinsHint, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 200, 200, -1));
+        lblVinsHint.setText("<html>One VIN per line. Filled in<br>with every Sharin car the<br>defect covers. Remove any car<br>that should not be recalled.</html>");
+        add(lblVinsHint, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 255, 200, -1));
 
         lblRemedy.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblRemedy.setText("Repair Instructions:");
-        add(lblRemedy, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 315, 170, -1));
-        add(txtRemedy, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 315, 480, -1));
+        add(lblRemedy, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 370, 170, -1));
+        add(txtRemedy, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 370, 480, -1));
 
         lblRepairDays.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblRepairDays.setText("Repair Deadline:");
-        add(lblRepairDays, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 350, 170, -1));
-        add(txtRepairDays, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 350, 80, -1));
+        add(lblRepairDays, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 405, 170, -1));
+        add(txtRepairDays, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 405, 80, -1));
 
         lblRepairDaysHint.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         lblRepairDaysHint.setText("days from today");
-        add(lblRepairDaysHint, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 350, 200, -1));
+        add(lblRepairDaysHint, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 405, 200, -1));
 
         lblPartsOrder.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         lblPartsOrder.setText("Parts Order for Norte Parts");
-        add(lblPartsOrder, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 395, -1, -1));
+        add(lblPartsOrder, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 450, -1, -1));
 
         lblPartNumber.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblPartNumber.setText("Replacement Part:");
-        add(lblPartNumber, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 430, 170, -1));
-        add(txtPartNumber, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 430, 200, -1));
+        add(lblPartNumber, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 485, 170, -1));
+        add(txtPartNumber, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 485, 200, -1));
 
         lblQuantity.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblQuantity.setText("Quantity:");
-        add(lblQuantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 465, 170, -1));
-        add(txtQuantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 465, 80, -1));
+        add(lblQuantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 520, 170, -1));
+        add(txtQuantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 520, 80, -1));
 
         lblQuantityHint.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         lblQuantityHint.setText("at least one per car");
-        add(lblQuantityHint, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 465, 200, -1));
+        add(lblQuantityHint, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 520, 200, -1));
 
         lblUnitPrice.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblUnitPrice.setText("Unit Price ($):");
-        add(lblUnitPrice, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 500, 170, -1));
-        add(txtUnitPrice, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 500, 100, -1));
+        add(lblUnitPrice, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 555, 170, -1));
+        add(txtUnitPrice, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 555, 100, -1));
 
         lblNeededDays.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblNeededDays.setText("Parts Needed By:");
-        add(lblNeededDays, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 535, 170, -1));
-        add(txtNeededDays, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 535, 80, -1));
+        add(lblNeededDays, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 590, 170, -1));
+        add(txtNeededDays, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 590, 80, -1));
 
         lblNeededDaysHint.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         lblNeededDaysHint.setText("days from today");
-        add(lblNeededDaysHint, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 535, 200, -1));
+        add(lblNeededDaysHint, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 590, 200, -1));
 
         btnBack.setText("<< Back");
         btnBack.addActionListener(new java.awt.event.ActionListener() {
@@ -375,7 +423,7 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
                 btnBackActionPerformed(evt);
             }
         });
-        add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 585, 100, -1));
+        add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 640, 100, -1));
 
         btnLaunchRecall.setText("Launch Recall");
         btnLaunchRecall.addActionListener(new java.awt.event.ActionListener() {
@@ -383,7 +431,7 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
                 btnLaunchRecallActionPerformed(evt);
             }
         });
-        add(btnLaunchRecall, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 585, 150, -1));
+        add(btnLaunchRecall, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 640, 150, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -409,7 +457,8 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "There is no dealer network to send the recall to.");
             return;
         }
-        ArrayList<String> vins = readVins();
+        DefectReportRequest report = (DefectReportRequest) cmbDefectReport.getSelectedItem();
+        ArrayList<String> vins = readVins(report);
         if (vins == null) {
             return;
         }
@@ -417,7 +466,6 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
             return;
         }
 
-        DefectReportRequest report = (DefectReportRequest) cmbDefectReport.getSelectedItem();
         Enterprise dealer = (Enterprise) cmbDealer.getSelectedItem();
         Organization serviceDepartment = system.findOrganization(dealer, Organization.Type.ServiceDepartment);
         Organization production = system.findOrganization(Organization.Type.Production);
@@ -490,6 +538,7 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblDealer;
     private javax.swing.JLabel lblDefectReport;
     private javax.swing.JLabel lblDefectSummaryValue;
+    private javax.swing.JLabel lblDescription;
     private javax.swing.JLabel lblNeededDays;
     private javax.swing.JLabel lblNeededDaysHint;
     private javax.swing.JLabel lblPartNumber;
@@ -503,7 +552,9 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblUnitPrice;
     private javax.swing.JLabel lblVins;
     private javax.swing.JLabel lblVinsHint;
+    private javax.swing.JScrollPane scrollDescription;
     private javax.swing.JScrollPane scrollVins;
+    private javax.swing.JTextArea txtDescription;
     private javax.swing.JTextField txtNeededDays;
     private javax.swing.JTextField txtPartNumber;
     private javax.swing.JTextField txtQuantity;
