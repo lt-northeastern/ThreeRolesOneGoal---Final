@@ -68,6 +68,15 @@ public class EcoSystem extends Organization{
         return networkList;
     }
 
+    /**
+     * Removes a network from the system (Manage Network checks first that
+     * it has no enterprises left).
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public void deleteNetwork(Network network) {
+        networkList.remove(network);
+    }
+
     public void setNetworkList(ArrayList<Network> networkList) {
         this.networkList = networkList;
     }
