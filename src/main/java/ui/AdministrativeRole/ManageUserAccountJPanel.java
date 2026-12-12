@@ -4,12 +4,15 @@
  */
 package ui.AdministrativeRole;
 
+import Business.EcoSystem;
 import Business.Employee.Employee;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.Role.Role;
+import Business.UserAccount.PasswordValidator;
 import Business.UserAccount.UserAccount;
 import java.awt.CardLayout;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 
@@ -24,11 +27,18 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
      */
     private JPanel container;
     private Enterprise enterprise;
+    private EcoSystem system;
 
-    public ManageUserAccountJPanel(JPanel container, Enterprise enterprise) {
+    /**
+     * Creates the screen. The whole system is saved so a new username can
+     * be checked against every account in every enterprise.
+     * System parameter added by: Christopher Ogden (NUID 003959375)
+     */
+    public ManageUserAccountJPanel(JPanel container, Enterprise enterprise, EcoSystem system) {
         initComponents();
         this.enterprise = enterprise;
         this.container = container;
+        this.system = system;
 
         popOrganizationComboBox();
        // employeeJComboBox.removeAllItems();
@@ -243,16 +253,50 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    /**
+     * Creates a login for the selected employee after checking the form:
+     * an organization, employee and role are picked, the username is not
+     * empty, has no spaces and is not used anywhere in the system, and the
+     * password is strong (see PasswordValidator).
+     * Checks added by: Christopher Ogden (NUID 003959375)
+     */
     private void createUserJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createUserJButtonActionPerformed
-        String userName = nameJTextField.getText();
+        String userName = nameJTextField.getText().trim();
         String password = passwordJTextField.getText();
         Organization organization = (Organization) organizationJComboBox.getSelectedItem();
         Employee employee = (Employee) employeeJComboBox.getSelectedItem();
         Role role = (Role) roleJComboBox.getSelectedItem();
-        
+
+        if (organization == null || role == null) {
+            JOptionPane.showMessageDialog(this, "Please pick an organization and a role.");
+            return;
+        }
+        if (employee == null) {
+            JOptionPane.showMessageDialog(this, "This organization has no employees yet. Add one in Manage Employees first.");
+            return;
+        }
+        if (userName.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter a username.");
+            return;
+        }
+        if (userName.contains(" ")) {
+            JOptionPane.showMessageDialog(this, "A username cannot contain spaces.");
+            return;
+        }
+        if (!system.checkIfUserIsUnique(userName)) {
+            JOptionPane.showMessageDialog(this, "The username " + userName + " is already taken. Please choose another.");
+            return;
+        }
+        if (!PasswordValidator.isStrong(password)) {
+            JOptionPane.showMessageDialog(this, "The password is not strong enough. It needs:\n" + PasswordValidator.problems(password));
+            return;
+        }
+
         organization.getUserAccountDirectory().createUserAccount(userName, password, employee, role);
-        
         popData();
+        JOptionPane.showMessageDialog(this, "Login " + userName + " was created for " + employee.getName() + " (" + role + ").");
+        nameJTextField.setText("");
+        passwordJTextField.setText("");
     }//GEN-LAST:event_createUserJButtonActionPerformed
 
     private void backjButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backjButton1ActionPerformed
