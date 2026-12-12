@@ -49,4 +49,12 @@ public class UserAccountDirectory {
         }
         return true;
     }
+
+    /**
+     * Removes a login from this directory.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public void deleteUserAccount(UserAccount userAccount){
+        userAccountList.remove(userAccount);
+    }
 }

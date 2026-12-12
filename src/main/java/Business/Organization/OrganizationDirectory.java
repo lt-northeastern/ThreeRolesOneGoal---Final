@@ -54,4 +54,13 @@ public class OrganizationDirectory {
         }
         return organization;
     }
+
+    /**
+     * Removes an organization from the enterprise (Manage Organization
+     * checks first that it has no employees, logins or requests).
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public void deleteOrganization(Organization organization){
+        organizationList.remove(organization);
+    }
 }

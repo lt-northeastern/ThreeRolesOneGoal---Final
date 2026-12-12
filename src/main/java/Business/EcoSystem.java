@@ -11,6 +11,7 @@ import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.Role.Role;
 import Business.Role.SystemAdminRole;
+import Business.Vehicle.VehicleDirectory;
 import java.util.ArrayList;
 
 /**
@@ -24,6 +25,8 @@ public class EcoSystem extends Organization{
     // Last number used for a request ID. It is saved with the system in
     // Databank.db4o, so IDs keep counting up after the app restarts.
     private int lastIdNumber = 1000;
+    // Every car Sharin Motors has built, used to fill in a recall's VINs
+    private VehicleDirectory vehicleDirectory;
     public static EcoSystem getInstance(){
         if(business==null){
             business=new EcoSystem();
@@ -45,10 +48,33 @@ public class EcoSystem extends Organization{
     private EcoSystem(){
         super(null);
         networkList=new ArrayList<Network>();
+        vehicleDirectory=new VehicleDirectory();
+    }
+
+    /**
+     * Returns the list of every car Sharin Motors has built. A Databank.db4o
+     * saved before this list existed loads it as null, so an empty list is
+     * made instead (delete Databank.db4o to get the sample cars).
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public VehicleDirectory getVehicleDirectory() {
+        if (vehicleDirectory == null) {
+            vehicleDirectory = new VehicleDirectory();
+        }
+        return vehicleDirectory;
     }
 
     public ArrayList<Network> getNetworkList() {
         return networkList;
+    }
+
+    /**
+     * Removes a network from the system (Manage Network checks first that
+     * it has no enterprises left).
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public void deleteNetwork(Network network) {
+        networkList.remove(network);
     }
 
     public void setNetworkList(ArrayList<Network> networkList) {

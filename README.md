@@ -11,7 +11,7 @@ One network linking three enterprises in three countries:
 
 ## Demo logins
 
-Every account's password is `Demo@2025`.
+Every account's password is `Demo@2025`. Any new login made on the admin screens needs a strong password and a username no one else has (see [Administration](#administration-all-enterprises)).
 
 | Username | Role | Enterprise · Organization |
 |---|---|---|
@@ -37,6 +37,9 @@ After pulling changes to the Business classes, delete `Databank.db4o` in the pro
 | `Business.Enterprise`, `Business.Organization`, `Business.Role` | Network structure (shared) | Shared: change only through a small PR |
 | `Business.WorkQueue` | The 8 work request classes (shared) | Shared: change only through a small PR |
 | `Business.ConfigureASystem` | Starting data and demo logins (shared) | Shared: change only through a small PR |
+| `Business.Vehicle` | Every car Sharin Motors built (VIN, model, model year) | Sharin owner |
+| `Business.UserAccount.PasswordValidator` | The strong password check for every new login | Sharin owner (platform feature) |
+| `ui.SystemAdminWorkArea`, `ui.AdministrativeRole` | System Admin and Enterprise Admin screens | Shared, Sharin owner |
 | `ui.sharin` | Sharin Motors screens | Sharin owner |
 | `ui.norte` | Norte Parts screens | Norte owner |
 | `ui.liberty` | Liberty Auto Group screens | Liberty owner |
@@ -105,6 +108,61 @@ ID prefixes for `system.nextId()`: DR defect report, RC recall, PO parts order, 
 
 The screens in `ui.*` only talk to the Business layer. Every request between organizations goes through `Business.WorkQueue`, `DB4OUtil` saves the whole `EcoSystem` to `Databank.db4o`, and the only network call is the VIN lookup to NHTSA.
 
+## Sharin Motors (carmaker, Japan)
+
+Owner: Christopher Ogden (NUID 003959375). Package `ui.sharin`, plus `Business.Vehicle`, `Business.UserAccount.PasswordValidator` and the admin screens in `ui.SystemAdminWorkArea` and `ui.AdministrativeRole`.
+
+Sharin starts every recall and closes it: its engineers find the defect, its recall office decides, tells the dealer which cars to fix, orders the parts from Norte, and finally pays the dealer back for the repairs.
+
+| Role | Login | Screens | What they do |
+|---|---|---|---|
+| Safety Engineer | `safety.engineer` | Work area, Report Defect, Defect Status | Reports a defective part to Recall Operations and follows each report to its decision, including the recall launched from it and how many cars have been repaired |
+| Recall Manager | `recall.manager` | Work area, Review Defect, Launch Recall, Review Reimbursement | Reviews defect reports, launches recalls (recall notice to Liberty + parts order to Norte) and reviews and pays Liberty's reimbursement invoices |
+
+- **Sends:** DefectReport (Quality & Safety to Recall Operations, cross-organization), RecallNotice (to Liberty's Service Department, cross-enterprise), PartsOrder (to Norte's Production, cross-enterprise)
+- **Processes:** DefectReport (Submitted > Under Review > Recall Approved or Rejected) and Reimbursement from Liberty (Submitted > Under Review > Approved > Paid, or Rejected)
+
+### Sharin screens
+
+| Screen | What it does |
+|---|---|
+| **Safety Engineer work area** | Lists every defect report the engineer sent with its status and reviewer. Report Defect and View Details open the next screens |
+| **Report Defect** | Part number, part name, description, severity (Low to Critical), car model and model years. Sends a DefectReport (`DR-`) to Recall Operations |
+| **Defect Status** | One report's details and decision, and the recall launched from it with its repair progress (for example 2 of 4 cars repaired) |
+| **Recall Manager work area** | One queue for defect reports and dealer invoices. Assign to Me confirms and says what to do next; Start Review moves a defect report to Under Review after listing similar reports |
+| **Review Defect** | Approve Recall or Reject, each with a confirmation |
+| **Launch Recall** | Picks an approved defect without a recall (its description is shown) and the dealer. The VINs are filled in with every Sharin car the defect covers and can be edited. Sends the RecallNotice (`RC-`) and the PartsOrder (`PO-`) in one step |
+| **Review Reimbursement** | Checks every warranty claim on a dealer's invoice, then Approve, Mark Paid or Reject |
+
+### Walkthrough with the seed data
+
+Delete `Databank.db4o` first so the IDs below match.
+
+1. `safety.engineer` > select DR-1001 > View Details: recall RC-1002 for the driver airbag inflator, 2 of 4 cars repaired.
+2. `recall.manager` > select DR-1016 (fuel pump relay, Sharin Kaze 2023-2024) > Assign to Me > Start Review. The confirmation lists DR-1001 as a similar report (same model, overlapping years) > Yes. DR-1016 is now Under Review.
+3. Review Defect > Approve Recall > Yes > Back.
+4. Launch Recall > DR-1016 is picked, its description is shown and 7 Sharin Kaze VINs are filled in with quantity 7. Dealer Liberty Auto Group, repair instructions, 60 days, unit price 18.40, parts needed in 21 days > Launch Recall > Yes. On fresh data this creates RC-1042 and PO-1043.
+5. `service.advisor` > Recall Notices: RC-1042 is listed, 0 of 7 repaired. The parts order is in Norte Production's queue as Ordered.
+6. `recall.manager` > select INV-1012 > Assign to Me (it goes straight to Under Review) > Review Reimbursement: claim WC-1010 for $305.50 shows OK and "All checks passed" > Approve > Yes > Mark Paid > Yes.
+7. `claims.processor`: INV-1012 shows Paid with today's date.
+
+### Rules and checks
+
+- **Report Defect:** every field required; model years are whole numbers from 1990 to next year, and To cannot be before From.
+- **Assign before deciding:** a request must be assigned to you before you can review, approve, reject or pay it, and only the next status is allowed.
+- **Similar-report check (Start Review):** before a report goes Under Review, the Recall Manager sees every other report on the same part (number or name) or the same model with overlapping years, with its status and any recall it already has, so one problem never gets two recalls.
+- **Launch Recall:**
+  - Only Recall Approved defects without a recall are offered.
+  - Each VIN must be valid (`VinLookupService.isValidVin`), listed once, a car Sharin built, and the model and a model year the defect covers.
+  - Repair deadline 1 to 365 days. Parts quantity at least one per car (at most 10,000), unit price more than 0 (at most 10,000), and the parts must be needed before the repair deadline.
+- **Review Reimbursement:** each claim must be approved by the dealer, for a completed repair, on the same recall, for a car in the recall, and not already on another invoice that was not rejected. The invoice amount must equal the claims total. An invoice with any problem cannot be approved; Mark Paid only after Approve; Reject only while Under Review.
+
+### Sharin's list of cars (`Business.Vehicle`)
+
+`EcoSystem.getVehicleDirectory()` holds every car Sharin built. `ConfigureASystem` adds 84 sample cars (three of each model, Kaze, Hoshi, Umi and Sora, for every year from 2019 to 2025) and the Sharin cars in the sample recalls. Each sample VIN is `JSR` (Sharin), the model's code, a check digit, the model-year letter, the plant `K` and a serial number: `JSR4C5A10PK500013` is a 2023 Sharin Kaze. `findVehicles(model, yearFrom, yearTo)` gives Launch Recall its list of cars.
+
+This list was added to `EcoSystem`, so delete `Databank.db4o` after pulling it. An older file still opens, but the list is empty and every VIN is refused as "not a car built by Sharin Motors".
+
 ## Liberty Auto Group (dealer network, USA)
 
 Owner: Hemanth Bezawada (NUID 002059527). Package `ui.liberty`, plus `Business.Vin` and `Business.FakerDataGenerator`.
@@ -153,3 +211,30 @@ It uses `new Random(5100)`, so every first run creates the same data.
 - Labor hours more than 0 and at most 24. Technician notes required.
 - Labor and parts cost are numbers from 0 to 10,000, and the claim total must be more than 0.
 - Status buttons only allow the next step, and only after you assign the request to yourself. Rejecting a claim asks you to confirm.
+
+## Administration (all enterprises)
+
+Built by Christopher Ogden (NUID 003959375). The admin screens are shared by all three enterprises.
+
+### Logins and passwords
+
+`Business.UserAccount.PasswordValidator` checks every new password: at least 8 characters, an upper case letter, a lower case letter, a digit and a symbol (`Demo@2025` passes). `isStrong(password)` says yes or no, and `problems(password)` lists what is missing, which the screen shows in its message.
+
+Manage User Accounts and Manage Enterprise Admins also refuse a blank username, a username with a space, and a username used anywhere in the system (`EcoSystem.checkIfUserIsUnique`), across every enterprise and the System Admin.
+
+### Create, Read, Update and Delete
+
+Every admin screen has a table and Add, Update, Delete and Clear buttons. Click a row to load it into the form. Update and Delete ask for confirmation, and nothing that is still in use can be deleted.
+
+| Screen | Who | Update | Delete |
+|---|---|---|---|
+| Manage Networks | `sysadmin` | Rename (no blank or duplicate names) | Only a network with no enterprises |
+| Manage Enterprises | `sysadmin` | Rename; the network and type stay the same | Only an enterprise with no organizations (its admin logins go with it) |
+| Manage Enterprise Admins | `sysadmin` | Name, and the password if one is typed (must be strong); the username and enterprise stay the same | Never an enterprise's last admin |
+| Manage Organizations | Enterprise Admin | None: an organization is its type, and requests find organizations by type | Only an empty organization (no employees, logins or requests) |
+| Manage Employees | Enterprise Admin | Name, email, phone and age, with the same checks as Add; an employee stays in their organization | Only an employee without a login |
+| Manage User Accounts | Enterprise Admin | Role and password; a login with requests keeps its role | Only a login with no requests (sent or assigned); the employee stays |
+
+- **Organization types:** each enterprise only offers its own two types (`Enterprise.getSupportedOrganizationTypes()`) and can have one of each, because requests are sent to the first organization of a type.
+- **Work areas:** the System Admin work area shows a tree of every network, enterprise and organization and a summary (networks, enterprises, organizations, user accounts, requests). The Enterprise Admin work area shows the enterprise's type and a summary of its organizations, employees, logins and requests. Both refresh when you come back from a Manage screen.
+- **Employees:** the email, phone and age fields and their checks are Hemanth's; the Login column, Update and Delete were added on top.

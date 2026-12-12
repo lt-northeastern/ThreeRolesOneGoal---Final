@@ -41,4 +41,12 @@ public class EmployeeDirectory {
         employee.setAge(age);
         return employee;
     }
+
+    /**
+     * Removes an employee from this directory.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public void deleteEmployee(Employee employee){
+        employeeList.remove(employee);
+    }
 }

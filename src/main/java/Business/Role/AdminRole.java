@@ -19,7 +19,9 @@ public class AdminRole extends Role{
 
     @Override
     public JPanel createWorkArea(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem business) {
-        return new AdminWorkAreaJPanel(userProcessContainer, enterprise);
+        // The system is passed on so Manage User Accounts can check usernames
+        // across every enterprise (changed by Christopher Ogden, NUID 003959375)
+        return new AdminWorkAreaJPanel(userProcessContainer, enterprise, business);
     }
 
     /**
