@@ -26,19 +26,91 @@ public class RequestShipmentJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        lblPartsOrder = new javax.swing.JLabel();
+        lblShiptoDealer = new javax.swing.JLabel();
+        lblPassedBatch = new javax.swing.JLabel();
+        lblCarrier = new javax.swing.JLabel();
+        lblPartsOrderValue = new javax.swing.JLabel();
+        lblShiptoDealerValue = new javax.swing.JLabel();
+        cmbBatch = new javax.swing.JComboBox<>();
+        txtCarrier = new javax.swing.JTextField();
+        lblTitle = new javax.swing.JLabel();
+        btnBack = new javax.swing.JButton();
+        btnSendShipment = new javax.swing.JButton();
+
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblPartsOrder.setText("Parts Order:");
+        add(lblPartsOrder, new org.netbeans.lib.awtextra.AbsoluteConstraints(78, 139, 94, -1));
+
+        lblShiptoDealer.setText("Ship to Dealer:");
+        add(lblShiptoDealer, new org.netbeans.lib.awtextra.AbsoluteConstraints(78, 174, 94, -1));
+
+        lblPassedBatch.setText("Passed Batch:");
+        add(lblPassedBatch, new org.netbeans.lib.awtextra.AbsoluteConstraints(78, 212, 94, -1));
+
+        lblCarrier.setText("Carrier:");
+        add(lblCarrier, new org.netbeans.lib.awtextra.AbsoluteConstraints(78, 250, 94, -1));
+
+        lblPartsOrderValue.setText("-");
+        add(lblPartsOrderValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(233, 139, 139, -1));
+
+        lblShiptoDealerValue.setText("-");
+        add(lblShiptoDealerValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(233, 174, 139, -1));
+
+        cmbBatch.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbBatchActionPerformed(evt);
+            }
+        });
+        add(cmbBatch, new org.netbeans.lib.awtextra.AbsoluteConstraints(233, 209, 139, -1));
+        add(txtCarrier, new org.netbeans.lib.awtextra.AbsoluteConstraints(233, 250, 139, -1));
+
+        lblTitle.setFont(new java.awt.Font("Helvetica Neue", 0, 18)); // NOI18N
+        lblTitle.setText("Request Shipment");
+        add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(314, 23, 187, -1));
+
+        btnBack.setText("<< Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+        add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(38, 25, -1, -1));
+
+        btnSendShipment.setText("Send Shipment");
+        btnSendShipment.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSendShipmentActionPerformed(evt);
+            }
+        });
+        add(btnSendShipment, new org.netbeans.lib.awtextra.AbsoluteConstraints(557, 304, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnBackActionPerformed
+
+    private void btnSendShipmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendShipmentActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnSendShipmentActionPerformed
+
+    private void cmbBatchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbBatchActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbBatchActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnSendShipment;
+    private javax.swing.JComboBox<String> cmbBatch;
+    private javax.swing.JLabel lblCarrier;
+    private javax.swing.JLabel lblPartsOrder;
+    private javax.swing.JLabel lblPartsOrderValue;
+    private javax.swing.JLabel lblPassedBatch;
+    private javax.swing.JLabel lblShiptoDealer;
+    private javax.swing.JLabel lblShiptoDealerValue;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JTextField txtCarrier;
     // End of variables declaration//GEN-END:variables
 }

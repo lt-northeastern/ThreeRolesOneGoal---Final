@@ -71,6 +71,10 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         lblOrganizationValue = new javax.swing.JLabel();
         lblUser = new javax.swing.JLabel();
         lblUserValue = new javax.swing.JLabel();
+        scrollQueue = new javax.swing.JScrollPane();
+        tblQueue = new javax.swing.JTable();
+        btnProcessShipment = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -98,10 +102,47 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
         lblUserValue.setText("-");
         add(lblUserValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 160, 250, -1));
+
+        tblQueue.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Shipment", "Parts Order", "Batch", "Destination", "Assigned To", "Status"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, true, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollQueue.setViewportView(tblQueue);
+
+        add(scrollQueue, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 200, 640, 130));
+
+        btnProcessShipment.setText("Process Shipment");
+        btnProcessShipment.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnProcessShipmentActionPerformed(evt);
+            }
+        });
+        add(btnProcessShipment, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 350, -1, -1));
+
+        btnRefresh.setText("Refresh");
+        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 350, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnProcessShipmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProcessShipmentActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnProcessShipmentActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnProcessShipment;
+    private javax.swing.JButton btnRefresh;
     private javax.swing.JLabel lblEnterprise;
     private javax.swing.JLabel lblEnterpriseValue;
     private javax.swing.JLabel lblOrganization;
@@ -109,5 +150,7 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblUser;
     private javax.swing.JLabel lblUserValue;
+    private javax.swing.JScrollPane scrollQueue;
+    private javax.swing.JTable tblQueue;
     // End of variables declaration//GEN-END:variables
 }

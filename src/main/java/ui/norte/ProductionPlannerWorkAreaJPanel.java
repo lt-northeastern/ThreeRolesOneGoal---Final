@@ -51,7 +51,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
             lblOrganizationValue.setText(organization.getName());
         }
         if (account != null) {
-            lblUserValue.setText(account.getUsername());
+            lblUser.setText(account.getUsername());
         }
     }
 
@@ -64,13 +64,34 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
         lblTitle = new javax.swing.JLabel();
         lblEnterprise = new javax.swing.JLabel();
         lblEnterpriseValue = new javax.swing.JLabel();
         lblOrganization = new javax.swing.JLabel();
         lblOrganizationValue = new javax.swing.JLabel();
-        lblUser = new javax.swing.JLabel();
         lblUserValue = new javax.swing.JLabel();
+        lblUser = new javax.swing.JLabel();
+        scrollQueue = new javax.swing.JScrollPane();
+        tblQueue = new javax.swing.JTable();
+        btnProcessPartsOrder = new javax.swing.JButton();
+        btnRequestInspection = new javax.swing.JButton();
+        btnRequestShipment = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -92,16 +113,90 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
         lblOrganizationValue.setText("-");
         add(lblOrganizationValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 130, 250, -1));
 
-        lblUser.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
-        lblUser.setText("Logged in as:");
-        add(lblUser, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 160, 120, -1));
+        lblUserValue.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
+        lblUserValue.setText("Logged in as:");
+        add(lblUserValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 160, 120, -1));
 
-        lblUserValue.setText("-");
-        add(lblUserValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 160, 250, -1));
+        lblUser.setText("-");
+        add(lblUser, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 160, 250, -1));
+
+        tblQueue.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Request ID", "Type", "Parts Order", "Assigned To", "Status", "Message"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollQueue.setViewportView(tblQueue);
+
+        add(scrollQueue, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 200, 640, 130));
+
+        btnProcessPartsOrder.setText("Process Parts Order ");
+        btnProcessPartsOrder.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnProcessPartsOrderActionPerformed(evt);
+            }
+        });
+        add(btnProcessPartsOrder, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 360, -1, -1));
+
+        btnRequestInspection.setText("Request Inspection");
+        btnRequestInspection.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRequestInspectionActionPerformed(evt);
+            }
+        });
+        add(btnRequestInspection, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 360, -1, -1));
+
+        btnRequestShipment.setText("Request Shipment ");
+        btnRequestShipment.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRequestShipmentActionPerformed(evt);
+            }
+        });
+        add(btnRequestShipment, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 360, -1, -1));
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 360, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnProcessPartsOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProcessPartsOrderActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnProcessPartsOrderActionPerformed
+
+    private void btnRequestInspectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRequestInspectionActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnRequestInspectionActionPerformed
+
+    private void btnRequestShipmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRequestShipmentActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnRequestShipmentActionPerformed
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnRefreshActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnProcessPartsOrder;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnRequestInspection;
+    private javax.swing.JButton btnRequestShipment;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
     private javax.swing.JLabel lblEnterprise;
     private javax.swing.JLabel lblEnterpriseValue;
     private javax.swing.JLabel lblOrganization;
@@ -109,5 +204,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblUser;
     private javax.swing.JLabel lblUserValue;
+    private javax.swing.JScrollPane scrollQueue;
+    private javax.swing.JTable tblQueue;
     // End of variables declaration//GEN-END:variables
 }

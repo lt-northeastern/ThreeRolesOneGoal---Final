@@ -26,19 +26,127 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 800, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 700, Short.MAX_VALUE)
-        );
+        lblOrderID = new javax.swing.JLabel();
+        lblPart = new javax.swing.JLabel();
+        lblQuantity = new javax.swing.JLabel();
+        lblUnitPrice = new javax.swing.JLabel();
+        lblAssignedTo = new javax.swing.JLabel();
+        lblShipToDealer = new javax.swing.JLabel();
+        lblNeedBy = new javax.swing.JLabel();
+        lblStatus = new javax.swing.JLabel();
+        lblTitle = new javax.swing.JLabel();
+        btnBack = new javax.swing.JButton();
+        btnAssign = new javax.swing.JButton();
+        btnReject = new javax.swing.JButton();
+        btnAccept = new javax.swing.JButton();
+        btnStartProduction = new javax.swing.JButton();
+        lblOrderIDValue = new javax.swing.JLabel();
+        lblPartsValue = new javax.swing.JLabel();
+        lblQuantityValue = new javax.swing.JLabel();
+        lblUnitPriceValue = new javax.swing.JLabel();
+        lblShipToDealerValue = new javax.swing.JLabel();
+        lblNeedByValue = new javax.swing.JLabel();
+        lblStatusValue = new javax.swing.JLabel();
+        lblAssignedToValue = new javax.swing.JLabel();
+        lblNextStep = new javax.swing.JLabel();
+
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblOrderID.setText("Order ID:");
+        add(lblOrderID, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 141, -1, -1));
+
+        lblPart.setText("Part:");
+        add(lblPart, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 182, -1, -1));
+
+        lblQuantity.setText("Quantity:");
+        add(lblQuantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 223, -1, -1));
+
+        lblUnitPrice.setText("Unit Price:");
+        add(lblUnitPrice, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 264, -1, -1));
+
+        lblAssignedTo.setText("Assigned To:");
+        add(lblAssignedTo, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 270, -1, -1));
+
+        lblShipToDealer.setText("Ship to Dealer:");
+        add(lblShipToDealer, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 138, -1, -1));
+
+        lblNeedBy.setText("Needed By:");
+        add(lblNeedBy, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 179, -1, -1));
+
+        lblStatus.setText("Status:");
+        add(lblStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 220, -1, -1));
+
+        lblTitle.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        lblTitle.setText("Process Parts Order ");
+        add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(306, 27, 187, -1));
+
+        btnBack.setText("<< Back");
+        add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(17, 13, -1, -1));
+
+        btnAssign.setText("Assign To Me");
+        add(btnAssign, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 390, -1, -1));
+
+        btnReject.setText("Reject");
+        add(btnReject, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 390, -1, -1));
+
+        btnAccept.setText("Accept");
+        add(btnAccept, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 390, -1, -1));
+
+        btnStartProduction.setText("Start Production");
+        add(btnStartProduction, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 390, -1, -1));
+
+        lblOrderIDValue.setText("-");
+        add(lblOrderIDValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 140, 140, -1));
+
+        lblPartsValue.setText("-");
+        add(lblPartsValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 180, 140, -1));
+
+        lblQuantityValue.setText("-");
+        add(lblQuantityValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 220, 140, -1));
+
+        lblUnitPriceValue.setText("-");
+        add(lblUnitPriceValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 270, 140, -1));
+
+        lblShipToDealerValue.setText("-");
+        add(lblShipToDealerValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 140, 140, -1));
+
+        lblNeedByValue.setText("-");
+        add(lblNeedByValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 180, 140, -1));
+
+        lblStatusValue.setText("-");
+        add(lblStatusValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 220, 140, -1));
+
+        lblAssignedToValue.setText("-");
+        add(lblAssignedToValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 270, 140, -1));
+
+        lblNextStep.setText("-");
+        add(lblNextStep, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 70, 530, -1));
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAccept;
+    private javax.swing.JButton btnAssign;
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnReject;
+    private javax.swing.JButton btnStartProduction;
+    private javax.swing.JLabel lblAssignedTo;
+    private javax.swing.JLabel lblAssignedToValue;
+    private javax.swing.JLabel lblNeedBy;
+    private javax.swing.JLabel lblNeedByValue;
+    private javax.swing.JLabel lblNextStep;
+    private javax.swing.JLabel lblOrderID;
+    private javax.swing.JLabel lblOrderIDValue;
+    private javax.swing.JLabel lblPart;
+    private javax.swing.JLabel lblPartsValue;
+    private javax.swing.JLabel lblQuantity;
+    private javax.swing.JLabel lblQuantityValue;
+    private javax.swing.JLabel lblShipToDealer;
+    private javax.swing.JLabel lblShipToDealerValue;
+    private javax.swing.JLabel lblStatus;
+    private javax.swing.JLabel lblStatusValue;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JLabel lblUnitPrice;
+    private javax.swing.JLabel lblUnitPriceValue;
     // End of variables declaration//GEN-END:variables
 }

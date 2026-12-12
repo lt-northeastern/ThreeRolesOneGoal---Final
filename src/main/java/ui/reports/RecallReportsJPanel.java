@@ -26,19 +26,148 @@ public class RecallReportsJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        scrollRecalls = new javax.swing.JScrollPane();
+        tblRecalls = new javax.swing.JTable();
+        scrollOpen = new javax.swing.JScrollPane();
+        tblOpen = new javax.swing.JTable();
+        scrollReimbursements = new javax.swing.JScrollPane();
+        tblReimbursements = new javax.swing.JTable();
+        scrollOrders = new javax.swing.JScrollPane();
+        tblOrders = new javax.swing.JTable();
+        btnBack = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
+        lblTitle = new javax.swing.JLabel();
+        lblReimbursementsPaid = new javax.swing.JLabel();
+        lblRecallProgress = new javax.swing.JLabel();
+        lblPartsOrdered = new javax.swing.JLabel();
+        lblOpenRequestByOrganization = new javax.swing.JLabel();
+
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        tblRecalls.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Recall", "Repaired", "Affected", "% Done"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollRecalls.setViewportView(tblRecalls);
+
+        add(scrollRecalls, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 80, 353, 168));
+
+        tblOpen.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Organization", "Open Requests", "Unassigned"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollOpen.setViewportView(tblOpen);
+
+        add(scrollOpen, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 300, 356, 205));
+
+        tblReimbursements.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Enterprise", "Paid Total"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollReimbursements.setViewportView(tblReimbursements);
+
+        add(scrollReimbursements, new org.netbeans.lib.awtextra.AbsoluteConstraints(430, 300, 353, 150));
+
+        tblOrders.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Status", "Count"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollOrders.setViewportView(tblOrders);
+
+        add(scrollOrders, new org.netbeans.lib.awtextra.AbsoluteConstraints(426, 80, 353, 100));
+
+        btnBack.setText("<< Back");
+        add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(41, 547, -1, -1));
+
+        btnRefresh.setText("Refresh");
+        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(156, 547, -1, -1));
+
+        lblTitle.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        lblTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblTitle.setText("Recall Reports");
+        add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 20, 187, -1));
+
+        lblReimbursementsPaid.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+        lblReimbursementsPaid.setText("Reimbursements Paid");
+        add(lblReimbursementsPaid, new org.netbeans.lib.awtextra.AbsoluteConstraints(430, 280, 160, -1));
+
+        lblRecallProgress.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+        lblRecallProgress.setText("Recall Progress");
+        add(lblRecallProgress, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 60, 110, -1));
+
+        lblPartsOrdered.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+        lblPartsOrdered.setText("Parts Ordered By Status");
+        add(lblPartsOrdered, new org.netbeans.lib.awtextra.AbsoluteConstraints(430, 60, 180, -1));
+
+        lblOpenRequestByOrganization.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+        lblOpenRequestByOrganization.setText("Open Requests By Organization");
+        add(lblOpenRequestByOrganization, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 280, 240, -1));
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JLabel lblOpenRequestByOrganization;
+    private javax.swing.JLabel lblPartsOrdered;
+    private javax.swing.JLabel lblRecallProgress;
+    private javax.swing.JLabel lblReimbursementsPaid;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JScrollPane scrollOpen;
+    private javax.swing.JScrollPane scrollOrders;
+    private javax.swing.JScrollPane scrollRecalls;
+    private javax.swing.JScrollPane scrollReimbursements;
+    private javax.swing.JTable tblOpen;
+    private javax.swing.JTable tblOrders;
+    private javax.swing.JTable tblRecalls;
+    private javax.swing.JTable tblReimbursements;
     // End of variables declaration//GEN-END:variables
 }

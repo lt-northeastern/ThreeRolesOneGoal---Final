@@ -26,19 +26,138 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        lblShipment = new javax.swing.JLabel();
+        lblPartsOrder = new javax.swing.JLabel();
+        lblBatch = new javax.swing.JLabel();
+        lblDestination = new javax.swing.JLabel();
+        lblTrackingNumber = new javax.swing.JLabel();
+        lblStatus = new javax.swing.JLabel();
+        lblAssignedTo = new javax.swing.JLabel();
+        lblCarrier = new javax.swing.JLabel();
+        txtCarrier = new javax.swing.JTextField();
+        txtTrackingNumber = new javax.swing.JTextField();
+        btnBack = new javax.swing.JButton();
+        lblTitle = new javax.swing.JLabel();
+        btnAssign = new javax.swing.JButton();
+        lblSetShipmetnStatus = new javax.swing.JLabel();
+        btnDelivered = new javax.swing.JButton();
+        btnPickedUp = new javax.swing.JButton();
+        btnInTransit = new javax.swing.JButton();
+        lblAssignedToValue = new javax.swing.JLabel();
+        lblShipmentValue = new javax.swing.JLabel();
+        lblPartsOrderValue = new javax.swing.JLabel();
+        lblBatchValue = new javax.swing.JLabel();
+        lblDestinationValue = new javax.swing.JLabel();
+        lblStatusValue = new javax.swing.JLabel();
+        lblNextStep = new javax.swing.JLabel();
+
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblShipment.setText("Shipment:");
+        add(lblShipment, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 141, -1, -1));
+
+        lblPartsOrder.setText("Parts Order:");
+        add(lblPartsOrder, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 182, -1, -1));
+
+        lblBatch.setText("Batch:");
+        add(lblBatch, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 223, -1, -1));
+
+        lblDestination.setText("Destination:");
+        add(lblDestination, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 264, -1, -1));
+
+        lblTrackingNumber.setText("Tracking Number:");
+        add(lblTrackingNumber, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 261, -1, -1));
+
+        lblStatus.setText("Status:");
+        add(lblStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 138, -1, -1));
+
+        lblAssignedTo.setText("Assigned To:");
+        add(lblAssignedTo, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 179, -1, -1));
+
+        lblCarrier.setText("Carrier:");
+        add(lblCarrier, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 220, -1, -1));
+        add(txtCarrier, new org.netbeans.lib.awtextra.AbsoluteConstraints(556, 217, 150, -1));
+        add(txtTrackingNumber, new org.netbeans.lib.awtextra.AbsoluteConstraints(556, 258, 150, -1));
+
+        btnBack.setText("<< Back");
+        add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(17, 13, -1, -1));
+
+        lblTitle.setFont(new java.awt.Font("Helvetica Neue", 0, 18)); // NOI18N
+        lblTitle.setText("Process Shipment");
+        add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(306, 27, 187, -1));
+
+        btnAssign.setText("Assign To Me");
+        add(btnAssign, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 350, -1, -1));
+
+        lblSetShipmetnStatus.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+        lblSetShipmetnStatus.setText("Set Shipment Status:");
+        add(lblSetShipmetnStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 360, 160, -1));
+
+        btnDelivered.setText("Delivered");
+        add(btnDelivered, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 450, 90, -1));
+
+        btnPickedUp.setText("Picked Up");
+        btnPickedUp.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPickedUpActionPerformed(evt);
+            }
+        });
+        add(btnPickedUp, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 390, -1, -1));
+
+        btnInTransit.setText("In Transit");
+        add(btnInTransit, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 420, 90, -1));
+
+        lblAssignedToValue.setText("-");
+        add(lblAssignedToValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 180, 140, -1));
+
+        lblShipmentValue.setText("-");
+        add(lblShipmentValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 140, 140, -1));
+
+        lblPartsOrderValue.setText("-");
+        add(lblPartsOrderValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 180, 140, -1));
+
+        lblBatchValue.setText("-");
+        add(lblBatchValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 220, 140, -1));
+
+        lblDestinationValue.setText("-");
+        add(lblDestinationValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 270, 140, -1));
+
+        lblStatusValue.setText("-");
+        add(lblStatusValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 140, 140, -1));
+
+        lblNextStep.setText("-");
+        add(lblNextStep, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 70, 530, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnPickedUpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPickedUpActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnPickedUpActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAssign;
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnDelivered;
+    private javax.swing.JButton btnInTransit;
+    private javax.swing.JButton btnPickedUp;
+    private javax.swing.JLabel lblAssignedTo;
+    private javax.swing.JLabel lblAssignedToValue;
+    private javax.swing.JLabel lblBatch;
+    private javax.swing.JLabel lblBatchValue;
+    private javax.swing.JLabel lblCarrier;
+    private javax.swing.JLabel lblDestination;
+    private javax.swing.JLabel lblDestinationValue;
+    private javax.swing.JLabel lblNextStep;
+    private javax.swing.JLabel lblPartsOrder;
+    private javax.swing.JLabel lblPartsOrderValue;
+    private javax.swing.JLabel lblSetShipmetnStatus;
+    private javax.swing.JLabel lblShipment;
+    private javax.swing.JLabel lblShipmentValue;
+    private javax.swing.JLabel lblStatus;
+    private javax.swing.JLabel lblStatusValue;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JLabel lblTrackingNumber;
+    private javax.swing.JTextField txtCarrier;
+    private javax.swing.JTextField txtTrackingNumber;
     // End of variables declaration//GEN-END:variables
 }

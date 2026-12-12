@@ -26,19 +26,98 @@ public class RequestInspectionJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        lblBatchNumber = new javax.swing.JLabel();
+        lblPartsOrder = new javax.swing.JLabel();
+        lblPart = new javax.swing.JLabel();
+        lblQuantity = new javax.swing.JLabel();
+        btnBack = new javax.swing.JButton();
+        lblTitle = new javax.swing.JLabel();
+        txtSampleSize = new javax.swing.JTextField();
+        lblSampleSize = new javax.swing.JLabel();
+        btnSendInspection = new javax.swing.JButton();
+        lblPartsOrderValue = new javax.swing.JLabel();
+        lblPartValue = new javax.swing.JLabel();
+        lblQuantityValue = new javax.swing.JLabel();
+        lblBatchNumberValue = new javax.swing.JLabel();
+        lblNextStep = new javax.swing.JLabel();
+
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblBatchNumber.setText("Batch Number:");
+        add(lblBatchNumber, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 241, -1, -1));
+
+        lblPartsOrder.setText("Parts Order: ");
+        add(lblPartsOrder, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 124, -1, -1));
+
+        lblPart.setText("Part:");
+        add(lblPart, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 165, -1, -1));
+
+        lblQuantity.setText("Quantity:");
+        add(lblQuantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 200, -1, -1));
+
+        btnBack.setText("<< Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+        add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(24, 21, -1, -1));
+
+        lblTitle.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        lblTitle.setText("Request Inspection");
+        add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(303, 19, 187, -1));
+        add(txtSampleSize, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 270, 150, -1));
+
+        lblSampleSize.setText("Sample Size:");
+        add(lblSampleSize, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 273, -1, -1));
+
+        btnSendInspection.setText("Send Inspection");
+        btnSendInspection.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSendInspectionActionPerformed(evt);
+            }
+        });
+        add(btnSendInspection, new org.netbeans.lib.awtextra.AbsoluteConstraints(589, 340, -1, -1));
+
+        lblPartsOrderValue.setText("-");
+        add(lblPartsOrderValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 124, -1, -1));
+
+        lblPartValue.setText("-");
+        add(lblPartValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 165, -1, -1));
+
+        lblQuantityValue.setText("-");
+        add(lblQuantityValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 200, -1, -1));
+
+        lblBatchNumberValue.setText("-");
+        add(lblBatchNumberValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 241, -1, -1));
+
+        lblNextStep.setText("-");
+        add(lblNextStep, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 70, 530, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnSendInspectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendInspectionActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnSendInspectionActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnBackActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnSendInspection;
+    private javax.swing.JLabel lblBatchNumber;
+    private javax.swing.JLabel lblBatchNumberValue;
+    private javax.swing.JLabel lblNextStep;
+    private javax.swing.JLabel lblPart;
+    private javax.swing.JLabel lblPartValue;
+    private javax.swing.JLabel lblPartsOrder;
+    private javax.swing.JLabel lblPartsOrderValue;
+    private javax.swing.JLabel lblQuantity;
+    private javax.swing.JLabel lblQuantityValue;
+    private javax.swing.JLabel lblSampleSize;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JTextField txtSampleSize;
     // End of variables declaration//GEN-END:variables
 }

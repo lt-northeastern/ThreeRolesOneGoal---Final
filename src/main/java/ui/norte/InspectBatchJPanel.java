@@ -26,19 +26,135 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        lblBatch = new javax.swing.JLabel();
+        lblPartValue = new javax.swing.JLabel();
+        lblSampleSize = new javax.swing.JLabel();
+        lblStatus = new javax.swing.JLabel();
+        lblAssignedTo = new javax.swing.JLabel();
+        lblDefectsFound = new javax.swing.JLabel();
+        lblNotes = new javax.swing.JLabel();
+        txtDefectsFound = new javax.swing.JTextField();
+        lblTitle = new javax.swing.JLabel();
+        btnBack = new javax.swing.JButton();
+        lblBatchValue = new javax.swing.JLabel();
+        lblPartsOrderValue = new javax.swing.JLabel();
+        lblSampleSizeValue = new javax.swing.JLabel();
+        lblStatusValue = new javax.swing.JLabel();
+        lblAssignedToValue = new javax.swing.JLabel();
+        scrollNotes = new javax.swing.JScrollPane();
+        txtNotes = new javax.swing.JTextArea();
+        btnAssign = new javax.swing.JButton();
+        btnMarkPassed = new javax.swing.JButton();
+        btnMarkFailed = new javax.swing.JButton();
+        btnStartInspecting = new javax.swing.JButton();
+
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblBatch.setText("Batch:");
+        add(lblBatch, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 141, -1, -1));
+
+        lblPartValue.setText("Parts Order:");
+        add(lblPartValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 182, -1, -1));
+
+        lblSampleSize.setText("Sample Size:");
+        add(lblSampleSize, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 223, -1, -1));
+
+        lblStatus.setText("Status:");
+        add(lblStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 264, -1, -1));
+
+        lblAssignedTo.setText("Assigned To:");
+        add(lblAssignedTo, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 138, -1, -1));
+
+        lblDefectsFound.setText("Defects Found:");
+        add(lblDefectsFound, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 179, -1, -1));
+
+        lblNotes.setText("Notes:");
+        add(lblNotes, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 220, -1, -1));
+
+        txtDefectsFound.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtDefectsFoundActionPerformed(evt);
+            }
+        });
+        add(txtDefectsFound, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 180, 150, -1));
+
+        lblTitle.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        lblTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblTitle.setText("Inspect Batch");
+        add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 20, 187, -1));
+
+        btnBack.setText("<< Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+        add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(24, 21, -1, -1));
+
+        lblBatchValue.setText("-");
+        add(lblBatchValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 140, -1, -1));
+
+        lblPartsOrderValue.setText("-");
+        add(lblPartsOrderValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 180, -1, -1));
+
+        lblSampleSizeValue.setText("-");
+        add(lblSampleSizeValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 220, -1, -1));
+
+        lblStatusValue.setText("-");
+        add(lblStatusValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 260, -1, -1));
+
+        lblAssignedToValue.setText("-");
+        add(lblAssignedToValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 140, 70, 10));
+
+        txtNotes.setColumns(20);
+        txtNotes.setRows(5);
+        scrollNotes.setViewportView(txtNotes);
+
+        add(scrollNotes, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 220, -1, 120));
+
+        btnAssign.setText("Assign To Me");
+        add(btnAssign, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 390, -1, -1));
+
+        btnMarkPassed.setText("Mark Passed");
+        add(btnMarkPassed, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 470, -1, -1));
+
+        btnMarkFailed.setText("Mark Failed");
+        add(btnMarkFailed, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 430, 110, -1));
+
+        btnStartInspecting.setText("Start Inspecting");
+        add(btnStartInspecting, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 420, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    private void txtDefectsFoundActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDefectsFoundActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtDefectsFoundActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnBackActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAssign;
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnMarkFailed;
+    private javax.swing.JButton btnMarkPassed;
+    private javax.swing.JButton btnStartInspecting;
+    private javax.swing.JLabel lblAssignedTo;
+    private javax.swing.JLabel lblAssignedToValue;
+    private javax.swing.JLabel lblBatch;
+    private javax.swing.JLabel lblBatchValue;
+    private javax.swing.JLabel lblDefectsFound;
+    private javax.swing.JLabel lblNotes;
+    private javax.swing.JLabel lblPartValue;
+    private javax.swing.JLabel lblPartsOrderValue;
+    private javax.swing.JLabel lblSampleSize;
+    private javax.swing.JLabel lblSampleSizeValue;
+    private javax.swing.JLabel lblStatus;
+    private javax.swing.JLabel lblStatusValue;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JScrollPane scrollNotes;
+    private javax.swing.JTextField txtDefectsFound;
+    private javax.swing.JTextArea txtNotes;
     // End of variables declaration//GEN-END:variables
 }
