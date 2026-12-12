@@ -4,10 +4,12 @@
  */
 package ui.AdministrativeRole;
 
+import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.Organization.Organization.Type;
 import Business.Organization.OrganizationDirectory;
 import java.awt.CardLayout;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 
@@ -19,29 +21,49 @@ public class ManageOrganizationJPanel extends javax.swing.JPanel {
 
     private OrganizationDirectory directory;
     private JPanel userProcessContainer;
-    
+    private Enterprise enterprise;
+
     /**
-     * Creates new form ManageOrganizationJPanel
+     * Creates the screen for one enterprise. The enterprise is saved so the
+     * drop-down only offers the organization types it can have.
+     * Enterprise parameter added by: Christopher Ogden (NUID 003959375)
      */
-    public ManageOrganizationJPanel(JPanel userProcessContainer,OrganizationDirectory directory) {
+    public ManageOrganizationJPanel(JPanel userProcessContainer, Enterprise enterprise) {
         initComponents();
         this.userProcessContainer = userProcessContainer;
-        this.directory = directory;
+        this.enterprise = enterprise;
+        this.directory = enterprise.getOrganizationDirectory();
         
         populateTable();
         populateCombo();
     }
     
     /**
-     * Fills the organization type drop-down with every organization type.
-     * The Admin type was removed, so there is nothing left to skip.
+     * Fills the organization type drop-down with only the types this
+     * enterprise can have, for example Quality & Safety and Recall
+     * Operations for a carmaker.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private void populateCombo(){
         organizationJComboBox.removeAllItems();
-        for (Type type : Organization.Type.values()){
+        for (Type type : enterprise.getSupportedOrganizationTypes()){
             organizationJComboBox.addItem(type);
         }
+    }
+
+    /**
+     * Returns true when the enterprise already has an organization of this
+     * type. Requests are sent to the first organization of a type, so a
+     * second one would never receive any.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private boolean hasOrganization(Type type){
+        for (Organization organization : directory.getOrganizationList()){
+            if (organization.getName().equals(type.getValue())){
+                return true;
+            }
+        }
+        return false;
     }
 
     private void populateTable(){
@@ -161,11 +183,25 @@ public class ManageOrganizationJPanel extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    /**
+     * Adds an organization of the selected type, unless the enterprise
+     * already has one, then confirms it.
+     * Check added by: Christopher Ogden (NUID 003959375)
+     */
     private void addJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addJButtonActionPerformed
-
         Type type = (Type) organizationJComboBox.getSelectedItem();
+        if (type == null) {
+            JOptionPane.showMessageDialog(this, "Please pick an organization type.");
+            return;
+        }
+        if (hasOrganization(type)) {
+            JOptionPane.showMessageDialog(this, enterprise.getName() + " already has " + type.getValue() + ".");
+            return;
+        }
+
         directory.createOrganization(type);
         populateTable();
+        JOptionPane.showMessageDialog(this, type.getValue() + " was added to " + enterprise.getName() + ".");
     }//GEN-LAST:event_addJButtonActionPerformed
 
     private void backJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backJButtonActionPerformed

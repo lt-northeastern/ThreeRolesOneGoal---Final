@@ -9,9 +9,11 @@ import Business.Employee.Employee;
 import Business.Enterprise.Enterprise;
 import Business.Network.Network;
 import Business.Role.AdminRole;
+import Business.UserAccount.PasswordValidator;
 import Business.UserAccount.UserAccount;
 import java.awt.CardLayout;
 import java.awt.Component;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 
@@ -240,19 +242,51 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
         
     }//GEN-LAST:event_networkJComboBoxActionPerformed
 
+    /**
+     * Creates an Enterprise Admin (an employee and a login) after checking
+     * the form: an enterprise is picked, the name and username are not
+     * empty, the username has no spaces and is not used anywhere in the
+     * system, and the password is strong (see PasswordValidator).
+     * Checks added by: Christopher Ogden (NUID 003959375)
+     */
     private void submitJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitJButtonActionPerformed
-        
         Enterprise enterprise = (Enterprise) enterpriseJComboBox.getSelectedItem();
-        
-        String username = usernameJTextField.getText();
+        String username = usernameJTextField.getText().trim();
         String password = String.valueOf(passwordJPasswordField.getPassword());
-        String name = nameJTextField.getText();
-        
+        String name = nameJTextField.getText().trim();
+
+        if (enterprise == null) {
+            JOptionPane.showMessageDialog(this, "Please pick a network and an enterprise.");
+            return;
+        }
+        if (name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter the admin's name.");
+            return;
+        }
+        if (username.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter a username.");
+            return;
+        }
+        if (username.contains(" ")) {
+            JOptionPane.showMessageDialog(this, "A username cannot contain spaces.");
+            return;
+        }
+        if (!system.checkIfUserIsUnique(username)) {
+            JOptionPane.showMessageDialog(this, "The username " + username + " is already taken. Please choose another.");
+            return;
+        }
+        if (!PasswordValidator.isStrong(password)) {
+            JOptionPane.showMessageDialog(this, "The password is not strong enough. It needs:\n" + PasswordValidator.problems(password));
+            return;
+        }
+
         Employee employee = enterprise.getEmployeeDirectory().createEmployee(name);
-        
-        UserAccount account = enterprise.getUserAccountDirectory().createUserAccount(username, password, employee, new AdminRole());
+        enterprise.getUserAccountDirectory().createUserAccount(username, password, employee, new AdminRole());
         populateTable();
-        
+        JOptionPane.showMessageDialog(this, "Enterprise Admin " + username + " was created for " + enterprise.getName() + ".");
+        nameJTextField.setText("");
+        usernameJTextField.setText("");
+        passwordJPasswordField.setText("");
     }//GEN-LAST:event_submitJButtonActionPerformed
 
     private void backJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backJButtonActionPerformed
