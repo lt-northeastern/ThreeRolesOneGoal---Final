@@ -20,8 +20,9 @@ import javax.swing.table.DefaultTableModel;
  * request: assign it to yourself, then move it to its next status.
  * Review Defect opens a defect report so the Recall Manager can approve
  * the recall or reject it. Launch Recall sends an approved recall to the
- * dealer and orders the parts from Norte Parts. Review Reimbursement
- * checks a dealer's invoice, then approves and pays it or rejects it.
+ * dealer and orders the parts from Norte Parts. Assigning a dealer's
+ * reimbursement invoice starts its review; Review Reimbursement checks
+ * the invoice, then approves and pays it or rejects it.
  * The Reports button is added once Norte Parts' reports screen is ready.
  *
  * @author Christopher Ogden (NUID 003959375)
@@ -295,7 +296,8 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
     /**
      * Makes the logged-in Recall Manager the person working on the selected
      * request, then confirms it with a message. A request that someone
-     * already has cannot be taken.
+     * already has cannot be taken. A reimbursement invoice also moves
+     * straight to Under Review, so its review starts when it is assigned.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private void btnAssignToMeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignToMeActionPerformed
@@ -309,15 +311,29 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         }
 
         request.setReceiver(account);
+
+        // A reimbursement's review starts as soon as it is assigned
+        boolean reviewStarted = false;
+        if (request instanceof ReimbursementRequest) {
+            ReimbursementRequest reimbursement = (ReimbursementRequest) request;
+            if (ReimbursementRequest.Status.Submitted.getValue().equals(reimbursement.getStatus())) {
+                reimbursement.setStatus(ReimbursementRequest.Status.UnderReview);
+                reviewStarted = true;
+            }
+        }
         populateTable();
 
         // Confirm the assignment and say what to do next
-        String message = request + " is now assigned to you (" + account.getUsername() + ").";
+        String message = request + " is now assigned to you (" + account.getUsername() + ")";
+        if (reviewStarted) {
+            message = message + " and is Under Review";
+        }
+        message = message + ".";
         if (request instanceof DefectReportRequest) {
             message = message + "\nNext, click Start Review.";
         }
         if (request instanceof ReimbursementRequest) {
-            message = message + "\nNext, click Review Reimbursement.";
+            message = message + "\nNext, click Review Reimbursement to check its claims.";
         }
         JOptionPane.showMessageDialog(this, message);
     }//GEN-LAST:event_btnAssignToMeActionPerformed
@@ -335,7 +351,7 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
         if (!(request instanceof DefectReportRequest)) {
-            JOptionPane.showMessageDialog(this, "Start Review is for defect reports only.\nFor a reimbursement, click Review Reimbursement; opening it starts the review.");
+            JOptionPane.showMessageDialog(this, "Start Review is for defect reports only.\nA reimbursement's review starts when you assign it to yourself.");
             return;
         }
         if (request.getReceiver() != account) {

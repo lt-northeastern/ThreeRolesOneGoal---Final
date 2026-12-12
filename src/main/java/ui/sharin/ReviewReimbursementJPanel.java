@@ -24,8 +24,8 @@ import javax.swing.table.DefaultTableModel;
  * invoice for recall repairs. Each warranty claim on the invoice is
  * checked against Sharin's own records before it can be approved.
  * The invoice goes Submitted, Under Review, Approved, then Paid, or it
- * is Rejected. Opening the screen starts the review when the invoice is
- * assigned to the logged-in user and still Submitted.
+ * is Rejected. The review starts (Under Review) when the Recall Manager
+ * assigns the invoice to themselves on the work area.
  *
  * @author Christopher Ogden (NUID 003959375)
  */
@@ -38,8 +38,8 @@ public class ReviewReimbursementJPanel extends javax.swing.JPanel {
 
     /**
      * Creates the screen, saves the screen container, the logged-in
-     * account, the invoice and the whole system, starts the review if it
-     * can, then shows the invoice and checks its claims.
+     * account, the invoice and the whole system, then shows the invoice
+     * and checks its claims.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     public ReviewReimbursementJPanel(JPanel userProcessContainer, UserAccount account, ReimbursementRequest reimbursement, EcoSystem system) {
@@ -49,7 +49,6 @@ public class ReviewReimbursementJPanel extends javax.swing.JPanel {
         this.reimbursement = reimbursement;
         this.system = system;
 
-        startReviewIfReady();
         setColumnWidths();
         showDetails();
         populateTable();
@@ -64,19 +63,6 @@ public class ReviewReimbursementJPanel extends javax.swing.JPanel {
         int[] widths = {70, 145, 70, 60, 60, 60, 175};
         for (int i = 0; i < widths.length; i++) {
             tblClaims.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
-        }
-    }
-
-    /**
-     * Moves the invoice from Submitted to Under Review when it is assigned
-     * to the logged-in user, and says so at the top of the screen.
-     * Written by: Christopher Ogden (NUID 003959375)
-     */
-    private void startReviewIfReady() {
-        boolean submitted = ReimbursementRequest.Status.Submitted.getValue().equals(reimbursement.getStatus());
-        if (submitted && reimbursement.getReceiver() == account) {
-            reimbursement.setStatus(ReimbursementRequest.Status.UnderReview);
-            lblReviewNote.setText("Review started: status changed from Submitted to Under Review.");
         }
     }
 
@@ -330,7 +316,6 @@ public class ReviewReimbursementJPanel extends javax.swing.JPanel {
     private void initComponents() {
 
         lblTitle = new javax.swing.JLabel();
-        lblReviewNote = new javax.swing.JLabel();
         lblInvoiceNumber = new javax.swing.JLabel();
         lblInvoiceNumberValue = new javax.swing.JLabel();
         lblRecall = new javax.swing.JLabel();
@@ -362,10 +347,6 @@ public class ReviewReimbursementJPanel extends javax.swing.JPanel {
         lblTitle.setFont(new java.awt.Font("Tahoma", 1, 24)); // NOI18N
         lblTitle.setText("Review Reimbursement");
         add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 40, -1, -1));
-
-        lblReviewNote.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        lblReviewNote.setText(" ");
-        add(lblReviewNote, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 50, 360, -1));
 
         lblInvoiceNumber.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblInvoiceNumber.setText("Invoice:");
@@ -603,7 +584,6 @@ public class ReviewReimbursementJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblPaidOnValue;
     private javax.swing.JLabel lblRecall;
     private javax.swing.JLabel lblRecallValue;
-    private javax.swing.JLabel lblReviewNote;
     private javax.swing.JLabel lblSentBy;
     private javax.swing.JLabel lblSentByValue;
     private javax.swing.JLabel lblStatus;
