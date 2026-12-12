@@ -1,5 +1,8 @@
 package Business;
 
+import Business.Employee.Employee;
+import Business.Enterprise.Enterprise;
+import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.DefectReportRequest;
@@ -43,6 +46,10 @@ public class FakerDataGenerator {
      */
     public static void generate(EcoSystem system) {
         Faker faker = new Faker(new Random(SEED));
+
+        // Contact details for the seeded employees (own Faker, so the
+        // requests below stay the same as before)
+        fillEmployeeDetails(system);
 
         // The organizations that send and receive requests
         Organization qualitySafety = system.findOrganization(Organization.Type.QualitySafety);
@@ -229,6 +236,42 @@ public class FakerDataGenerator {
         paid.setStatus(ReimbursementRequest.Status.UnderReview);
         paid.setStatus(ReimbursementRequest.Status.Approved);
         paid.setStatus(ReimbursementRequest.Status.Paid);
+    }
+
+    /**
+     * Gives every employee without an email a work email, a phone number and
+     * an age, so the Manage Employees tables show full details. The email is
+     * made from the name and the enterprise, like
+     * emily.carter@libertyautogroup.com.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private static void fillEmployeeDetails(EcoSystem system) {
+        Faker faker = new Faker(new Random(SEED + 1));
+        fillEmployeeDetails(system, "vehiclesafetynetwork.org", faker);
+        for (Network network : system.getNetworkList()) {
+            for (Enterprise enterprise : network.getEnterpriseDirectory().getEnterpriseList()) {
+                String domain = enterprise.getName().toLowerCase().replace(" ", "") + ".com";
+                fillEmployeeDetails(enterprise, domain, faker);
+                for (Organization organization : enterprise.getOrganizationDirectory().getOrganizationList()) {
+                    fillEmployeeDetails(organization, domain, faker);
+                }
+            }
+        }
+    }
+
+    /**
+     * Fills in the details of the employees of one organization (or
+     * enterprise) that have no email yet.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private static void fillEmployeeDetails(Organization organization, String domain, Faker faker) {
+        for (Employee employee : organization.getEmployeeDirectory().getEmployeeList()) {
+            if (employee.getEmail() == null || employee.getEmail().isEmpty()) {
+                employee.setEmail(employee.getName().toLowerCase().replace(" ", ".") + "@" + domain);
+                employee.setPhone(faker.numerify("555-###-####"));
+                employee.setAge(faker.number().numberBetween(25, 61));
+            }
+        }
     }
 
     /**

@@ -5,6 +5,7 @@
  */
 package Business;
 
+import Business.Employee.Employee;
 import Business.Enterprise.Enterprise;
 import Business.Network.Network;
 import Business.Organization.Organization;
@@ -52,6 +53,45 @@ public class EcoSystem extends Organization{
 
     public void setNetworkList(ArrayList<Network> networkList) {
         this.networkList = networkList;
+    }
+
+    /**
+     * Employee and organization IDs come from counters that are not saved in
+     * Databank.db4o, so they would start again at 1 after a restart and
+     * repeat IDs that are already in use. This looks through everything that
+     * was loaded and sets each counter to one more than the largest ID found.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    public void restoreIdCounters() {
+        int largestEmployeeId = largestEmployeeId(this);
+        int largestOrganizationId = getOrganizationID();
+        for (Network network : networkList) {
+            for (Enterprise enterprise : network.getEnterpriseDirectory().getEnterpriseList()) {
+                largestEmployeeId = Math.max(largestEmployeeId, largestEmployeeId(enterprise));
+                largestOrganizationId = Math.max(largestOrganizationId, enterprise.getOrganizationID());
+                for (Organization organization : enterprise.getOrganizationDirectory().getOrganizationList()) {
+                    largestEmployeeId = Math.max(largestEmployeeId, largestEmployeeId(organization));
+                    largestOrganizationId = Math.max(largestOrganizationId, organization.getOrganizationID());
+                }
+            }
+        }
+        Employee.setNextId(largestEmployeeId + 1);
+        Organization.setNextId(largestOrganizationId + 1);
+    }
+
+    /**
+     * Returns the largest employee ID in one organization, or 0 if it has
+     * no employees.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    private int largestEmployeeId(Organization organization) {
+        int largest = 0;
+        for (Employee employee : organization.getEmployeeDirectory().getEmployeeList()) {
+            if (employee.getId() > largest) {
+                largest = employee.getId();
+            }
+        }
+        return largest;
     }
     
     /**
