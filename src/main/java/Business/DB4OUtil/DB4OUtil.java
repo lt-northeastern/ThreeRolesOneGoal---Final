@@ -69,6 +69,7 @@ public class DB4OUtil {
         }
         else{
             system = systems.get(systems.size() - 1);
+            system.restoreIdCounters();  // keep new employee and organization IDs unique after a restart
         }
         conn.close();
         return system;

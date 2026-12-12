@@ -72,6 +72,16 @@ public abstract class Organization {
         return organizationID;
     }
 
+    /**
+     * Sets the ID the next new organization gets. The counter is not saved
+     * in Databank.db4o, so EcoSystem.restoreIdCounters() calls this after a
+     * reload to keep new IDs above the saved ones.
+     * Written by: Hemanth Bezawada (NUID 002059527)
+     */
+    public static void setNextId(int nextId) {
+        counter = nextId;
+    }
+
     public EmployeeDirectory getEmployeeDirectory() {
         return employeeDirectory;
     }
