@@ -31,7 +31,7 @@ public class RequestInspectionJPanel extends javax.swing.JPanel {
     /**
      * Creates the screen for one parts order and saves the screen container,
      * the logged-in account, their organization, the whole system and the
-     * order. Written by: Luke Tomlinson (NUID 003989857)
+     * order. Luke Tomlinson (NUID 003989857)
      */
     public RequestInspectionJPanel(JPanel userProcessContainer, UserAccount account, Organization organization, EcoSystem system, PartsOrderRequest order) {
         initComponents();
@@ -46,7 +46,7 @@ public class RequestInspectionJPanel extends javax.swing.JPanel {
 
     /**
      * Shows the parts order's details. The batch number is created when the
-     * inspection is sent, so each batch gets the next unique ID. Written by:
+     * inspection is sent, so each batch gets the next unique ID. 
      * Luke Tomlinson (NUID 003989857)
      */
     private void displayOrder() {
@@ -60,7 +60,7 @@ public class RequestInspectionJPanel extends javax.swing.JPanel {
     /**
      * Checks the sample size box. It must be a whole number from 1 up to the
      * order quantity. Shows a message and returns -1 if it is not valid.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private int getSampleSize() {
         String text = txtSampleSize.getText().trim();
@@ -165,7 +165,7 @@ public class RequestInspectionJPanel extends javax.swing.JPanel {
     /**
      * Checks the sample size, then creates a quality inspection for this parts
      * order and sends it to the Production queue, where the Quality Inspector
-     * picks it up. The planner keeps a copy in their own queue. Written by:
+     * picks it up. The planner keeps a copy in their own queue. 
      * Luke Tomlinson (NUID 003989857)
      */
     private void btnSendInspectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendInspectionActionPerformed
@@ -199,7 +199,8 @@ public class RequestInspectionJPanel extends javax.swing.JPanel {
 
     /**
      * Goes back to the Production Planner work area and refreshes its table so
-     * the new inspection shows up. Written by: Luke Tomlinson (NUID 003989857)
+     * the new inspection shows up. 
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
 

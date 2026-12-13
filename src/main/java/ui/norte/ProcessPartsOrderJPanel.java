@@ -27,7 +27,7 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
     /**
      * Creates the screen for one parts order and saves the screen container,
      * the logged-in account and the order, then shows the order's details.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     public ProcessPartsOrderJPanel(JPanel userProcessContainer, UserAccount account, PartsOrderRequest order) {
         initComponents();
@@ -40,8 +40,8 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
 
     /**
      * Fills the labels with the parts order's details, then turns on only the
-     * buttons that make sense for its current status. Written by: Luke
-     * Tomlinson (NUID 003989857)
+     * buttons that make sense for its current status. 
+     * Luke Tomlinson (NUID 003989857)
      */
     private void displayOrder() {
         lblOrderIDValue.setText(order.getOrderId());
@@ -69,7 +69,7 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
 
     /**
      * Returns true when the order is assigned to the person who is logged in.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private boolean isAssignedToMe() {
         if (order.getReceiver() == null) {
@@ -80,8 +80,7 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
 
     /**
      * Turns on only the buttons that fit the order's status and who it is
-     * assigned to, and shows a hint telling the planner what to do next.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void updateButtons() {
         btnAssign.setEnabled(false);
@@ -254,7 +253,7 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
 
     /**
      * Assigns the parts order to the logged-in planner so they can work on it.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnAssignActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignActionPerformed
         if (order.getReceiver() != null) {
@@ -268,7 +267,8 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnAssignActionPerformed
     /**
      * Accepts the parts order (Ordered to Accepted). Only the assigned planner
-     * can do this. Written by: Luke Tomlinson (NUID 003989857)
+     * can do this. 
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnAcceptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAcceptActionPerformed
         if (!isAssignedToMe()) {
@@ -287,8 +287,8 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
 
     /**
      * Rejects the parts order after asking the planner to confirm. Only allowed
-     * before production starts (Ordered or Accepted). Written by: Luke
-     * Tomlinson (NUID 003989857)
+     * before production starts (Ordered or Accepted). 
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnRejectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejectActionPerformed
         if (!isAssignedToMe()) {
@@ -314,7 +314,7 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
 
     /**
      * Starts production on an accepted parts order (Accepted to In Production).
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnStartProductionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStartProductionActionPerformed
         if (!isAssignedToMe()) {
@@ -331,8 +331,8 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
         JOptionPane.showMessageDialog(this, order.getOrderId() + " is now In Production.");    }//GEN-LAST:event_btnStartProductionActionPerformed
     /**
      * Goes back to the Production Planner work area and refreshes its table so
-     * it shows this order's latest status. Written by: Luke Tomlinson (NUID
-     * 003989857)
+     * it shows this order's latest status. 
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         userProcessContainer.remove(this);

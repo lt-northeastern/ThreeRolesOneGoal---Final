@@ -34,7 +34,7 @@ public class RequestShipmentJPanel extends javax.swing.JPanel {
     /**
      * Creates the screen for one parts order and saves the screen container,
      * the logged-in account, their organization, the whole system and the
-     * order. Written by: Luke Tomlinson (NUID 003989857)
+     * order. Luke Tomlinson (NUID 003989857)
      */
     public RequestShipmentJPanel(JPanel userProcessContainer, UserAccount account, Organization organization, EcoSystem system, PartsOrderRequest order) {
         initComponents();
@@ -49,7 +49,7 @@ public class RequestShipmentJPanel extends javax.swing.JPanel {
 
     /**
      * Shows the parts order and fills the batch list with the batches of this
-     * order that passed inspection and have not been shipped yet. Written by:
+     * order that passed inspection and have not been shipped yet. 
      * Luke Tomlinson (NUID 003989857)
      */
     private void displayOrder() {
@@ -71,8 +71,8 @@ public class RequestShipmentJPanel extends javax.swing.JPanel {
 
     /**
      * Returns true when a shipment for this batch is already in the Logistics
-     * queue, so the same batch can't be shipped twice. Written by: Luke
-     * Tomlinson (NUID 003989857)
+     * queue, so the same batch can't be shipped twice. 
+     * Luke Tomlinson (NUID 003989857)
      */
     private boolean isBatchShipped(String batchNumber) {
         Organization logistics = system.findOrganization(Organization.Type.Logistics);
@@ -157,7 +157,7 @@ public class RequestShipmentJPanel extends javax.swing.JPanel {
 
     /**
      * Goes back to the Production Planner work area and refreshes its table.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
        userProcessContainer.remove(this);
@@ -172,7 +172,7 @@ public class RequestShipmentJPanel extends javax.swing.JPanel {
     /**
      * Checks the chosen batch and carrier, then creates a shipment for this
      * parts order and sends it to Logistics, where the Shipping Coordinator
-     * picks it up. The planner keeps a copy in their own queue. Written by:
+     * picks it up. The planner keeps a copy in their own queue. 
      * Luke Tomlinson (NUID 003989857)
      */
     private void btnSendShipmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendShipmentActionPerformed

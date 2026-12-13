@@ -27,7 +27,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
     /**
      * Creates the screen for one inspection and saves the screen container,
      * the logged-in account and the inspection, then shows its details.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     public InspectBatchJPanel(JPanel userProcessContainer, UserAccount account, QualityInspectionRequest inspection) {
         initComponents();
@@ -42,7 +42,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
      * Fills the labels with the inspection's details. For a finished
      * inspection it also shows the defects found and notes that were saved.
      * Then turns on only the buttons that fit the current status.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void displayInspection() {
         lblBatchValue.setText(inspection.getBatchNumber());
@@ -79,7 +79,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
 
     /**
      * Returns true when the inspection is assigned to the person who is logged in.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private boolean isAssignedToMe() {
         if (inspection.getReceiver() == null) {
@@ -91,7 +91,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
     /**
      * Turns on only the buttons and boxes that fit the inspection's status and
      * who it is assigned to, and shows a hint telling the inspector what to do next.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void updateButtons() {
         btnAssign.setEnabled(false);
@@ -139,7 +139,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
     /**
      * Checks the Defects Found box. It must be a whole number from 0 up to the
      * sample size. Shows a message and returns -1 if it is not valid.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private int getDefectsFound() {
         String text = txtDefectsFound.getText().trim();
@@ -292,7 +292,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
 
     /**
      * Goes back to the Quality Inspector work area and refreshes its table.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         userProcessContainer.remove(this);
@@ -305,7 +305,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnBackActionPerformed
     /**
      * Assigns the batch to the logged-in inspector so they can inspect it.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnAssignActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignActionPerformed
 
@@ -322,7 +322,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
     /**
      * Saves the defects found and notes, asks the inspector to confirm,
      * then marks the batch Failed. Notes are required to explain why.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnMarkFailedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkFailedActionPerformed
         if (!isAssignedToMe()) {
@@ -357,7 +357,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
      /**
      * Saves the defects found and notes, then marks the batch Passed so the
      * Production Planner can ship it.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnMarkPassedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkPassedActionPerformed
         if (!isAssignedToMe()) {
@@ -381,7 +381,8 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnMarkPassedActionPerformed
     /**
      * Starts the inspection (Requested to Inspecting) and unlocks the Defects
-     * Found and Notes boxes. Written by: Luke Tomlinson (NUID 003989857)
+     * Found and Notes boxes. 
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnStartInspectingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStartInspectingActionPerformed
         if (!isAssignedToMe()) {

@@ -64,7 +64,7 @@ public class QualityInspectorWorkAreaJPanel extends javax.swing.JPanel {
     /**
      * Fills the table with the quality inspections in the Production queue.
      * Column 0 holds the inspection itself (it shows its batch number). Public
-     * so the Inspect Batch screen can refresh it when going back. Written by:
+     * so the Inspect Batch screen can refresh it when going back. 
      * Luke Tomlinson (NUID 003989857)
      */
     public void populateTable() {
@@ -186,7 +186,7 @@ public class QualityInspectorWorkAreaJPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     /**
-     * Opens the Inspect Batch screen for the selected inspection. Written by:
+     * Opens the Inspect Batch screen for the selected inspection. 
      * Luke Tomlinson (NUID 003989857)
      */
     private void btnInspectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInspectActionPerformed
@@ -204,7 +204,7 @@ public class QualityInspectorWorkAreaJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnInspectActionPerformed
 /**
      * Reloads the table to show the latest inspections and statuses.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
                 populateTable();

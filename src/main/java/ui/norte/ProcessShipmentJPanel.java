@@ -35,7 +35,7 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
      * Department
      * @param shipment the shipment being processed
      *
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     public ProcessShipmentJPanel(JPanel userProcessContainer, UserAccount account,
             EcoSystem system, ShipmentRequest shipment) {
@@ -51,7 +51,7 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
      * Fills the labels and text boxes with this shipment's details, then turns
      * the buttons on or off for its current status.
      *
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void displayShipment() {
         lblShipmentValue.setText(shipment.getShipmentId());
@@ -92,7 +92,7 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
      *
      * @return true if the receiver is this user
      *
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private boolean isAssignedToMe() {
         if (shipment.getReceiver() == null) {
@@ -105,7 +105,7 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
      * Turns on only the button for the next step and shows a hint telling the
      * user what to do next.
      *
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void updateButtons() {
         btnAssign.setEnabled(false);
@@ -277,7 +277,7 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
      * Saves the carrier and tracking number and marks the shipment Picked Up.
      * The parts order automatically changes to Shipped.
      *
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnPickedUpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPickedUpActionPerformed
         if (!isAssignedToMe()) {
@@ -311,7 +311,7 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
     /**
      * Goes back to the Shipping Coordinator work area and refreshes its table.
      *
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         userProcessContainer.remove(this);
@@ -326,7 +326,7 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
         /**
      * Marks a Picked Up shipment as In Transit.
      *
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnInTransitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInTransitActionPerformed
         if (!isAssignedToMe()) {
@@ -347,7 +347,7 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
      * Marks an In Transit shipment as Delivered after a confirm. The parts order
      * changes to Delivered, and the shipment is sent to Liberty's Service Department.
      *
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnDeliveredActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeliveredActionPerformed
         if (!isAssignedToMe()) {
@@ -381,7 +381,7 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
     /**
      * Assigns this shipment to the logged-in Shipping Coordinator.
      *
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private void btnAssignActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignActionPerformed
         if (shipment.getReceiver() != null) {

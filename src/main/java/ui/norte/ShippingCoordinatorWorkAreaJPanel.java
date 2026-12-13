@@ -48,7 +48,7 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     /**
      * Shows the enterprise, organization and username on the screen.
      * Each value is checked for null first so the screen never shows an error.
-     * Written by: Christopher Ogden (NUID 003959375)
+     * Christopher Ogden (NUID 003959375)
      */
     private void displayUserInfo() {
         if (enterprise != null) {
@@ -66,7 +66,7 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
      * Fills the table with the shipments in the Logistics queue.
      * Column 0 holds the shipment itself (it shows its shipment ID).
      * Public so the Process Shipment screen can refresh it when going back.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     public void populateTable() {
         DefaultTableModel model = (DefaultTableModel) tblQueue.getModel();
@@ -187,7 +187,7 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     /**
-     * Opens the Process Shipment screen for the selected shipment. Written by:
+     * Opens the Process Shipment screen for the selected shipment. 
      * Luke Tomlinson (NUID 003989857)
      */
     private void btnProcessShipmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProcessShipmentActionPerformed
@@ -205,7 +205,7 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnProcessShipmentActionPerformed
 
     /**
-     * Reloads the table to show the latest shipments and statuses. Written by:
+     * Reloads the table to show the latest shipments and statuses. 
      * Luke Tomlinson (NUID 003989857)
      */
     private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed

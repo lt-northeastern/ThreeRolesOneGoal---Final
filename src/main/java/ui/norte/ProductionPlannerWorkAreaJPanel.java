@@ -32,7 +32,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
      * Creates the work area and saves what the screens will need:
      * the screen container, the logged-in account, their organization,
      * their enterprise and the whole system.
-     * Written by: Christopher Ogden (NUID 003959375)
+     * Christopher Ogden (NUID 003959375)
      */
     public ProductionPlannerWorkAreaJPanel(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem system) {
         initComponents();
@@ -49,7 +49,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
     /**
      * Shows the enterprise, organization and username on the screen.
      * Each value is checked for null first so the screen never shows an error.
-     * Written by: Christopher Ogden (NUID 003959375)
+     * Christopher Ogden (NUID 003959375)
      */
     private void displayUserInfo() {
         if (enterprise != null) {
@@ -67,7 +67,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
      * Fills the table with the parts orders and quality inspections in the
      * Production queue. Column 0 holds the request itself (it shows its ID).
      * Public so the other Production Planner screens can refresh it when going back.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     public void populateTable() {
         DefaultTableModel model = (DefaultTableModel) tblQueue.getModel();
@@ -111,7 +111,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
     /**
      * Returns the username of the person a request is assigned to,
      * or "Unassigned" when nobody has taken it yet.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private String getAssignedName(WorkRequest request) {
         if (request.getReceiver() == null) {
@@ -124,7 +124,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
      * Returns the parts order for the selected row. If an inspection row is
      * selected, returns the parts order that inspection belongs to.
      * Shows a message and returns null when nothing usable is selected.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
     private PartsOrderRequest getSelectedOrder() {
         int selectedRow = tblQueue.getSelectedRow();
@@ -251,7 +251,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
     /**
      * Opens the Process Parts Order screen for the selected parts order.
-     * Written by: Luke Tomlinson (NUID 003989857)
+     * Luke Tomlinson (NUID 003989857)
      */
 
     private void btnProcessPartsOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProcessPartsOrderActionPerformed
