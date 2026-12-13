@@ -1,6 +1,7 @@
 package ui.AdministrativeRole;
 
 import Business.EcoSystem;
+import Business.InputValidator;
 import Business.Employee.Employee;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
@@ -343,9 +344,9 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
 
     /**
      * Creates a login for the selected employee after checking the form:
-     * an organization, employee and role are picked, the username is not
-     * empty, has no spaces and is not used anywhere in the system, and the
-     * password is strong (see PasswordValidator).
+     * an organization, employee and role are picked, the username follows
+     * the username rule (see InputValidator) and is not used anywhere in
+     * the system, and the password is strong (see PasswordValidator).
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
@@ -367,8 +368,8 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Please enter a username.");
             return;
         }
-        if (userName.contains(" ")) {
-            JOptionPane.showMessageDialog(this, "A username cannot contain spaces.");
+        if (!InputValidator.isValidUsername(userName)) {
+            JOptionPane.showMessageDialog(this, "The username must be 3 to 30 characters and use only letters, digits,\nperiods (.), underscores (_) and hyphens (-), for example recall.manager.");
             return;
         }
         if (!system.checkIfUserIsUnique(userName)) {

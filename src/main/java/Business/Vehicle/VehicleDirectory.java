@@ -67,4 +67,50 @@ public class VehicleDirectory {
         }
         return matches;
     }
+
+    /**
+     * Returns each model Sharin built once, in the order the cars were
+     * added, for example Sharin Kaze, Sharin Hoshi, Sharin Umi, Sharin Sora.
+     * Report Defect offers these in its model drop-down.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public ArrayList<String> getModels() {
+        ArrayList<String> models = new ArrayList<String>();
+        for (Vehicle vehicle : vehicleList) {
+            if (!models.contains(vehicle.getModel())) {
+                models.add(vehicle.getModel());
+            }
+        }
+        return models;
+    }
+
+    /**
+     * Returns the first model year Sharin built this model, or 0 if it
+     * built none.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public int getFirstYear(String model) {
+        int first = 0;
+        for (Vehicle vehicle : vehicleList) {
+            if (vehicle.getModel().equalsIgnoreCase(model) && (first == 0 || vehicle.getModelYear() < first)) {
+                first = vehicle.getModelYear();
+            }
+        }
+        return first;
+    }
+
+    /**
+     * Returns the last model year Sharin built this model, or 0 if it
+     * built none.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public int getLastYear(String model) {
+        int last = 0;
+        for (Vehicle vehicle : vehicleList) {
+            if (vehicle.getModel().equalsIgnoreCase(model) && vehicle.getModelYear() > last) {
+                last = vehicle.getModelYear();
+            }
+        }
+        return last;
+    }
 }

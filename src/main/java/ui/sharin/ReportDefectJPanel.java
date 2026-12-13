@@ -2,12 +2,12 @@ package ui.sharin;
 
 import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
+import Business.InputValidator;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.DefectReportRequest;
 import java.awt.CardLayout;
 import java.awt.Component;
-import java.time.Year;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
@@ -27,7 +27,8 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
 
     /**
      * Creates the screen and saves the screen container, the logged-in
-     * account, their enterprise and the whole system.
+     * account, their enterprise and the whole system, then fills the
+     * model drop-down.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     public ReportDefectJPanel(JPanel userProcessContainer, UserAccount account, Enterprise enterprise, EcoSystem system) {
@@ -36,6 +37,20 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
         this.account = account;
         this.enterprise = enterprise;
         this.system = system;
+
+        populateModelComboBox();
+    }
+
+    /**
+     * Fills the model drop-down with the models in Sharin's list of cars,
+     * so every defect is for a model a recall can find cars for.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void populateModelComboBox() {
+        cmbAffectedModel.removeAllItems();
+        for (String model : system.getVehicleDirectory().getModels()) {
+            cmbAffectedModel.addItem(model);
+        }
     }
 
     /**
@@ -44,29 +59,50 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private boolean validateForm() {
-        if (txtPartNumber.getText().trim().isEmpty()) {
+        String partNumber = txtPartNumber.getText().trim();
+        String partName = txtPartName.getText().trim();
+        String description = txtDescription.getText().trim();
+        if (partNumber.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please enter the part number.");
             return false;
         }
-        if (txtPartName.getText().trim().isEmpty()) {
+        if (!InputValidator.isValidPartNumber(partNumber)) {
+            JOptionPane.showMessageDialog(this, "The part number must be 3 to 20 letters, digits and hyphens,\nfor example SM-FP-3305.");
+            return false;
+        }
+        if (partName.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please enter the part name.");
             return false;
         }
-        if (txtDescription.getText().trim().isEmpty()) {
+        if (!InputValidator.isValidPartName(partName)) {
+            JOptionPane.showMessageDialog(this, "The part name must be 2 to 60 characters, start with a letter and use only\n"
+                    + "letters, digits, spaces and - , . ' ( ) / &, for example Fuel pump relay.");
+            return false;
+        }
+        if (description.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please describe the defect.");
             return false;
         }
-        if (txtAffectedModel.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter the affected car model.");
+        if (!InputValidator.isShortEnough(description)) {
+            JOptionPane.showMessageDialog(this, "The description can be at most " + InputValidator.MAX_TEXT_LENGTH
+                    + " characters (it has " + description.length() + ").");
+            return false;
+        }
+        String model = (String) cmbAffectedModel.getSelectedItem();
+        if (model == null) {
+            JOptionPane.showMessageDialog(this, "Sharin's list of cars is empty, so no model can be picked.\n"
+                    + "Close the app, delete Databank.db4o and start it again.");
             return false;
         }
 
-        // Model years must be whole numbers between 1990 and next year
-        int yearFrom = readYear(txtModelYearFrom.getText(), "Model Year From");
+        // Model years must be years Sharin built this model
+        int firstYear = system.getVehicleDirectory().getFirstYear(model);
+        int lastYear = system.getVehicleDirectory().getLastYear(model);
+        int yearFrom = readYear(txtModelYearFrom.getText(), "Model Year From", model, firstYear, lastYear);
         if (yearFrom == -1) {
             return false;
         }
-        int yearTo = readYear(txtModelYearTo.getText(), "Model Year To");
+        int yearTo = readYear(txtModelYearTo.getText(), "Model Year To", model, firstYear, lastYear);
         if (yearTo == -1) {
             return false;
         }
@@ -79,15 +115,16 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
 
     /**
      * Turns the text into a model year. Shows a message and returns -1 if
-     * it is not a whole number between 1990 and next year.
+     * it is not a whole number, or not a year Sharin built the model
+     * (firstYear to lastYear, from Sharin's list of cars).
      * Written by: Christopher Ogden (NUID 003959375)
      */
-    private int readYear(String text, String fieldName) {
-        int lastYear = Year.now().getValue() + 1;
+    private int readYear(String text, String fieldName, String model, int firstYear, int lastYear) {
         try {
             int year = Integer.parseInt(text.trim());
-            if (year < 1990 || year > lastYear) {
-                JOptionPane.showMessageDialog(this, fieldName + " must be between 1990 and " + lastYear + ".");
+            if (year < firstYear || year > lastYear) {
+                JOptionPane.showMessageDialog(this, fieldName + " must be between " + firstYear + " and " + lastYear
+                        + ",\nthe years Sharin built the " + model + ".");
                 return -1;
             }
             return year;
@@ -107,7 +144,7 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
         txtPartName.setText("");
         txtDescription.setText("");
         cmbSeverity.setSelectedIndex(0);
-        txtAffectedModel.setText("");
+        cmbAffectedModel.setSelectedIndex(0);
         txtModelYearFrom.setText("");
         txtModelYearTo.setText("");
     }
@@ -131,7 +168,7 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
         lblSeverity = new javax.swing.JLabel();
         cmbSeverity = new javax.swing.JComboBox<>();
         lblAffectedModel = new javax.swing.JLabel();
-        txtAffectedModel = new javax.swing.JTextField();
+        cmbAffectedModel = new javax.swing.JComboBox();
         lblModelYearFrom = new javax.swing.JLabel();
         txtModelYearFrom = new javax.swing.JTextField();
         lblModelYearTo = new javax.swing.JLabel();
@@ -170,7 +207,7 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
         lblAffectedModel.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblAffectedModel.setText("Affected Model:");
         add(lblAffectedModel, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 260, 140, -1));
-        add(txtAffectedModel, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 260, 250, -1));
+        add(cmbAffectedModel, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 260, 250, -1));
 
         lblModelYearFrom.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblModelYearFrom.setText("Model Year From:");
@@ -223,7 +260,7 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
         report.setPartName(txtPartName.getText().trim());
         report.setDefectDescription(txtDescription.getText().trim());
         report.setSeverity((String) cmbSeverity.getSelectedItem());
-        report.setAffectedModel(txtAffectedModel.getText().trim());
+        report.setAffectedModel((String) cmbAffectedModel.getSelectedItem());
         report.setModelYearFrom(Integer.parseInt(txtModelYearFrom.getText().trim()));
         report.setModelYearTo(Integer.parseInt(txtModelYearTo.getText().trim()));
         report.setMessage(report.getPartName() + ": " + report.getDefectDescription());
@@ -264,7 +301,7 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblPartNumber;
     private javax.swing.JLabel lblSeverity;
     private javax.swing.JLabel lblTitle;
-    private javax.swing.JTextField txtAffectedModel;
+    private javax.swing.JComboBox cmbAffectedModel;
     private javax.swing.JTextField txtDescription;
     private javax.swing.JTextField txtModelYearFrom;
     private javax.swing.JTextField txtModelYearTo;

@@ -1,6 +1,7 @@
 package ui.SystemAdminWorkArea;
 
 import Business.EcoSystem;
+import Business.InputValidator;
 import Business.Network.Network;
 import java.awt.CardLayout;
 import java.awt.Component;
@@ -80,13 +81,18 @@ public class ManageNetworkJPanel extends javax.swing.JPanel {
 
     /**
      * Checks the name typed in the form. Shows a message and returns null
-     * when it is empty or already used by another network.
+     * when it is empty, breaks the name rule (see InputValidator) or is
+     * already used by another network.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private String readName(Network skip) {
         String name = txtName.getText().trim();
         if (name.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please enter the network name.");
+            return null;
+        }
+        if (!InputValidator.isValidOrganizationName(name)) {
+            JOptionPane.showMessageDialog(this, "The name must be 2 to 50 characters, start with a letter or digit, include a letter\nand use only letters, digits, spaces and & . ' -, for example Liberty Auto Group.");
             return null;
         }
         if (isNameTaken(name, skip)) {

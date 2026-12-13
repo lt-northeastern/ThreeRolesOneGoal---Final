@@ -1,6 +1,7 @@
 package ui.SystemAdminWorkArea;
 
 import Business.EcoSystem;
+import Business.InputValidator;
 import Business.Employee.Employee;
 import Business.Enterprise.Enterprise;
 import Business.Network.Network;
@@ -295,9 +296,9 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
 
     /**
      * Creates an Enterprise Admin (an employee and a login) after checking
-     * the form: an enterprise is picked, the name and username are not
-     * empty, the username has no spaces and is not used anywhere in the
-     * system, and the password is strong (see PasswordValidator).
+     * the form: an enterprise is picked, the name and username follow
+     * their rules (see InputValidator), the username is not used anywhere
+     * in the system, and the password is strong (see PasswordValidator).
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
@@ -314,12 +315,16 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Please enter the admin's name.");
             return;
         }
+        if (!InputValidator.isValidPersonName(name)) {
+            JOptionPane.showMessageDialog(this, "The name must be 2 to 40 characters, start with a letter and use only\nletters, spaces, hyphens (-), apostrophes (') and periods (.).");
+            return;
+        }
         if (username.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please enter a username.");
             return;
         }
-        if (username.contains(" ")) {
-            JOptionPane.showMessageDialog(this, "A username cannot contain spaces.");
+        if (!InputValidator.isValidUsername(username)) {
+            JOptionPane.showMessageDialog(this, "The username must be 3 to 30 characters and use only letters, digits,\nperiods (.), underscores (_) and hyphens (-), for example recall.manager.");
             return;
         }
         if (!system.checkIfUserIsUnique(username)) {
@@ -364,6 +369,10 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
         }
         if (name.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please enter the admin's name.");
+            return;
+        }
+        if (!InputValidator.isValidPersonName(name)) {
+            JOptionPane.showMessageDialog(this, "The name must be 2 to 40 characters, start with a letter and use only\nletters, spaces, hyphens (-), apostrophes (') and periods (.).");
             return;
         }
         boolean newPassword = !password.isEmpty();
