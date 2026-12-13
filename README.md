@@ -262,7 +262,7 @@ The seed data also has PO-1003 In Production with batch BT-1004 Passed, batch BT
 - Every table button checks that a row is selected first.
 - **Assign before acting:** a request must be assigned to you before you can change it, and only the next status is allowed. A request assigned to someone else is read only.
 - **Parts orders:** Accept only from Ordered, Start Production only after Accept, Reject only before production starts.
-- **Inspection:** only an In Production order can be sent. Sample size is a whole number from 1 to the order quantity. Defects found is a whole number from 0 to the sample size. Failing a batch needs notes and a confirmation.
+- - **Inspection:** only an In Production order can be sent. Sample size is a whole number from 1 to the order quantity. Defects found is a whole number from 0 to the sample size. A batch can only pass with 0 defects found; failing a batch needs notes and a confirmation.
 - **Shipping:** only an In Production order can be shipped, only a Passed batch can go, and a batch can only be shipped once. Carrier and tracking number are required before Picked Up. Delivered asks you to confirm.
 
 ### Recall Reports (platform feature)
