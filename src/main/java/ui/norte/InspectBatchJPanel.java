@@ -4,17 +4,164 @@
  */
 package ui.norte;
 
+import Business.UserAccount.UserAccount;
+import Business.WorkQueue.QualityInspectionRequest;
+import java.awt.CardLayout;
+import java.awt.Component;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+
 /**
+ * Screen where the Quality Inspector works on one batch: assigns it to
+ * themselves, starts inspecting, records the defects found and notes,
+ * then marks the batch Passed or Failed.
  *
- * @author luke
+ * @author Luke Tomlinson (NUID 003989857)
  */
 public class InspectBatchJPanel extends javax.swing.JPanel {
 
+    JPanel userProcessContainer;
+    UserAccount account;
+    QualityInspectionRequest inspection;
+
     /**
-     * Creates new form InspectBatchJPanel
+     * Creates the screen for one inspection and saves the screen container,
+     * the logged-in account and the inspection, then shows its details.
+     * Written by: Luke Tomlinson (NUID 003989857)
      */
-    public InspectBatchJPanel() {
+    public InspectBatchJPanel(JPanel userProcessContainer, UserAccount account, QualityInspectionRequest inspection) {
         initComponents();
+        this.userProcessContainer = userProcessContainer;
+        this.account = account;
+        this.inspection = inspection;
+
+        displayInspection();
+    }
+
+    /**
+     * Fills the labels with the inspection's details. For a finished
+     * inspection it also shows the defects found and notes that were saved.
+     * Then turns on only the buttons that fit the current status.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private void displayInspection() {
+        lblBatchValue.setText(inspection.getBatchNumber());
+        if (inspection.getPartsOrder() == null) {
+            lblPartsOrderValue.setText("-");
+        }
+        else {
+            lblPartsOrderValue.setText(inspection.getPartsOrder().getOrderId());
+        }
+        lblSampleSizeValue.setText(String.valueOf(inspection.getSampleSize()));
+        lblStatusValue.setText(inspection.getStatus());
+
+        if (inspection.getReceiver() == null) {
+            lblAssignedToValue.setText("Unassigned");
+        }
+        else {
+            lblAssignedToValue.setText(inspection.getReceiver().getUsername());
+        }
+
+        String status = inspection.getStatus();
+        if (status.equals(QualityInspectionRequest.Status.Passed.getValue())
+                || status.equals(QualityInspectionRequest.Status.Failed.getValue())) {
+            txtDefectsFound.setText(String.valueOf(inspection.getDefectsFound()));
+            if (inspection.getInspectorNotes() == null) {
+                txtNotes.setText("");
+            }
+            else {
+                txtNotes.setText(inspection.getInspectorNotes());
+            }
+        }
+
+        updateButtons();
+    }
+
+    /**
+     * Returns true when the inspection is assigned to the person who is logged in.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private boolean isAssignedToMe() {
+        if (inspection.getReceiver() == null) {
+            return false;
+        }
+        return inspection.getReceiver().getUsername().equals(account.getUsername());
+    }
+
+    /**
+     * Turns on only the buttons and boxes that fit the inspection's status and
+     * who it is assigned to, and shows a hint telling the inspector what to do next.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private void updateButtons() {
+        btnAssign.setEnabled(false);
+        btnStartInspecting.setEnabled(false);
+        btnMarkPassed.setEnabled(false);
+        btnMarkFailed.setEnabled(false);
+        txtDefectsFound.setEditable(false);
+        txtNotes.setEditable(false);
+
+        String status = inspection.getStatus();
+
+        if (status.equals(QualityInspectionRequest.Status.Requested.getValue())) {
+            if (inspection.getReceiver() == null) {
+                btnAssign.setEnabled(true);
+                lblNextStep.setText("Assign this batch to yourself to inspect it.");
+            }
+            else if (isAssignedToMe()) {
+                btnStartInspecting.setEnabled(true);
+                lblNextStep.setText("Start inspecting when you have the sample in hand.");
+            }
+            else {
+                lblNextStep.setText("This batch is assigned to another inspector.");
+            }
+        }
+        else if (status.equals(QualityInspectionRequest.Status.Inspecting.getValue())) {
+            if (isAssignedToMe()) {
+                btnMarkPassed.setEnabled(true);
+                btnMarkFailed.setEnabled(true);
+                txtDefectsFound.setEditable(true);
+                txtNotes.setEditable(true);
+                lblNextStep.setText("Enter the defects found and notes, then mark the batch Passed or Failed.");
+            }
+            else {
+                lblNextStep.setText("This batch is assigned to another inspector.");
+            }
+        }
+        else if (status.equals(QualityInspectionRequest.Status.Passed.getValue())) {
+            lblNextStep.setText("This batch passed. The Production Planner can now ship it.");
+        }
+        else if (status.equals(QualityInspectionRequest.Status.Failed.getValue())) {
+            lblNextStep.setText("This batch failed. The Production Planner will send a new batch.");
+        }
+    }
+
+    /**
+     * Checks the Defects Found box. It must be a whole number from 0 up to the
+     * sample size. Shows a message and returns -1 if it is not valid.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private int getDefectsFound() {
+        String text = txtDefectsFound.getText().trim();
+        if (text.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter the number of defects found (0 if none).");
+            return -1;
+        }
+
+        int defects;
+        try {
+            defects = Integer.parseInt(text);
+        }
+        catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Defects found must be a whole number.");
+            return -1;
+        }
+
+        if (defects < 0 || defects > inspection.getSampleSize()) {
+            JOptionPane.showMessageDialog(this, "Defects found must be between 0 and " + inspection.getSampleSize() + ".");
+            return -1;
+        }
+        return defects;
     }
 
     /**
@@ -71,12 +218,6 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
 
         lblNotes.setText("Notes:");
         add(lblNotes, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 220, -1, -1));
-
-        txtDefectsFound.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtDefectsFoundActionPerformed(evt);
-            }
-        });
         add(txtDefectsFound, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 180, 150, -1));
 
         lblTitle.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
@@ -114,28 +255,148 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
         add(scrollNotes, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 220, -1, 120));
 
         btnAssign.setText("Assign To Me");
+        btnAssign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAssignActionPerformed(evt);
+            }
+        });
         add(btnAssign, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 390, -1, -1));
 
         btnMarkPassed.setText("Mark Passed");
+        btnMarkPassed.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnMarkPassedActionPerformed(evt);
+            }
+        });
         add(btnMarkPassed, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 470, -1, -1));
 
         btnMarkFailed.setText("Mark Failed");
+        btnMarkFailed.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnMarkFailedActionPerformed(evt);
+            }
+        });
         add(btnMarkFailed, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 430, 110, -1));
 
         btnStartInspecting.setText("Start Inspecting");
+        btnStartInspecting.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnStartInspectingActionPerformed(evt);
+            }
+        });
         add(btnStartInspecting, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 420, -1, -1));
 
         lblNextStep.setText("-");
         add(lblNextStep, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 70, 530, -1));
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtDefectsFoundActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDefectsFoundActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtDefectsFoundActionPerformed
-
+    /**
+     * Goes back to the Quality Inspector work area and refreshes its table.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
-        // TODO add your handling code here:
+        userProcessContainer.remove(this);
+        Component[] componentArray = userProcessContainer.getComponents();
+        Component component = componentArray[componentArray.length - 1];
+        QualityInspectorWorkAreaJPanel workArea = (QualityInspectorWorkAreaJPanel) component;
+        workArea.populateTable();
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.previous(userProcessContainer);
     }//GEN-LAST:event_btnBackActionPerformed
+    /**
+     * Assigns the batch to the logged-in inspector so they can inspect it.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private void btnAssignActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignActionPerformed
+
+        if (inspection.getReceiver() != null) {
+            JOptionPane.showMessageDialog(this, inspection.getBatchNumber() + " is already assigned to " + inspection.getReceiver().getUsername() + ".");
+            return;
+        }
+
+        inspection.setReceiver(account);
+        displayInspection();
+        JOptionPane.showMessageDialog(this, inspection.getBatchNumber() + " is now assigned to you.");
+    }//GEN-LAST:event_btnAssignActionPerformed
+
+    /**
+     * Saves the defects found and notes, asks the inspector to confirm,
+     * then marks the batch Failed. Notes are required to explain why.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private void btnMarkFailedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkFailedActionPerformed
+        if (!isAssignedToMe()) {
+            JOptionPane.showMessageDialog(this, "Assign this batch to yourself first.");
+            return;
+        }
+        if (!inspection.getStatus().equals(QualityInspectionRequest.Status.Inspecting.getValue())) {
+            JOptionPane.showMessageDialog(this, "Start inspecting the batch first.");
+            return;
+        }
+        int defects = getDefectsFound();
+        if (defects < 0) {
+            return;
+        }
+        String notes = txtNotes.getText().trim();
+        if (notes.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter notes explaining why the batch failed.");
+            return;
+        }
+
+        int answer = JOptionPane.showConfirmDialog(this, "Mark " + inspection.getBatchNumber() + " as Failed? This can't be undone.", "Fail Batch", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        inspection.setDefectsFound(defects);
+        inspection.setInspectorNotes(notes);
+        inspection.setStatus(QualityInspectionRequest.Status.Failed);
+        displayInspection();
+        JOptionPane.showMessageDialog(this, inspection.getBatchNumber() + " failed. The Production Planner will send a new batch.");
+    }//GEN-LAST:event_btnMarkFailedActionPerformed
+     /**
+     * Saves the defects found and notes, then marks the batch Passed so the
+     * Production Planner can ship it.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private void btnMarkPassedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkPassedActionPerformed
+        if (!isAssignedToMe()) {
+            JOptionPane.showMessageDialog(this, "Assign this batch to yourself first.");
+            return;
+        }
+        if (!inspection.getStatus().equals(QualityInspectionRequest.Status.Inspecting.getValue())) {
+            JOptionPane.showMessageDialog(this, "Start inspecting the batch first.");
+            return;
+        }
+        int defects = getDefectsFound();
+        if (defects < 0) {
+            return;
+        }
+
+        inspection.setDefectsFound(defects);
+        inspection.setInspectorNotes(txtNotes.getText().trim());
+        inspection.setStatus(QualityInspectionRequest.Status.Passed);
+        displayInspection();
+        JOptionPane.showMessageDialog(this, inspection.getBatchNumber() + " passed. The Production Planner can now ship it.");
+    }//GEN-LAST:event_btnMarkPassedActionPerformed
+    /**
+     * Starts the inspection (Requested to Inspecting) and unlocks the Defects
+     * Found and Notes boxes. Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private void btnStartInspectingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStartInspectingActionPerformed
+        if (!isAssignedToMe()) {
+            JOptionPane.showMessageDialog(this, "Assign this batch to yourself first.");
+            return;
+        }
+        if (!inspection.getStatus().equals(QualityInspectionRequest.Status.Requested.getValue())) {
+            JOptionPane.showMessageDialog(this, "Only a batch that is Requested can be started.");
+            return;
+        }
+
+        inspection.setStatus(QualityInspectionRequest.Status.Inspecting);
+        displayInspection();
+        JOptionPane.showMessageDialog(this, "Inspection of " + inspection.getBatchNumber() + " started.");
+    }//GEN-LAST:event_btnStartInspectingActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
