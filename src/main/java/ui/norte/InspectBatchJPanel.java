@@ -211,7 +211,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
         add(lblStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(75, 264, -1, -1));
 
         lblAssignedTo.setText("Assigned To:");
-        add(lblAssignedTo, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 138, -1, -1));
+        add(lblAssignedTo, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 130, -1, -1));
 
         lblDefectsFound.setText("Defects Found:");
         add(lblDefectsFound, new org.netbeans.lib.awtextra.AbsoluteConstraints(416, 179, -1, -1));
@@ -246,7 +246,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
         add(lblStatusValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 260, 180, -1));
 
         lblAssignedToValue.setText("-");
-        add(lblAssignedToValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 140, 150, 10));
+        add(lblAssignedToValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 130, 150, 20));
 
         txtNotes.setColumns(20);
         txtNotes.setRows(5);

@@ -45,7 +45,7 @@ public class RecallReportsJPanel extends javax.swing.JPanel {
         
         // Make the Organization column wide enough for names like
         // "Liberty Auto Group - Warranty & Claims"
-        // * Luke Tomlinson (NUID 003989857)
+      
         
         tblOpen.getColumnModel().getColumn(0).setPreferredWidth(230);
         tblOpen.getColumnModel().getColumn(1).setPreferredWidth(65);
