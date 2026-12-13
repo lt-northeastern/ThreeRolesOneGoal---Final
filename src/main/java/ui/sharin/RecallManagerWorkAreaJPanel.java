@@ -12,6 +12,7 @@ import java.awt.CardLayout;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
+import ui.reports.RecallReportsJPanel;
 
 /**
  * Work area for the Recall Manager at Sharin Motors.
@@ -23,7 +24,7 @@ import javax.swing.table.DefaultTableModel;
  * dealer and orders the parts from Norte Parts. Assigning a dealer's
  * reimbursement invoice starts its review; Review Reimbursement checks
  * the invoice, then approves and pays it or rejects it.
- * The Reports button is added once Norte Parts' reports screen is ready.
+ * Reports opens the Recall Reports screen built by Norte Parts.
  *
  * @author Christopher Ogden (NUID 003959375)
  */
@@ -196,6 +197,7 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         btnReviewDefect = new javax.swing.JButton();
         btnLaunchRecall = new javax.swing.JButton();
         btnReviewReimbursement = new javax.swing.JButton();
+        btnReports = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -291,6 +293,14 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
         add(btnReviewReimbursement, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 460, 180, -1));
+
+        btnReports.setText("Reports");
+        btnReports.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReportsActionPerformed(evt);
+            }
+        });
+        add(btnReports, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 460, 120, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -448,11 +458,24 @@ public class RecallManagerWorkAreaJPanel extends javax.swing.JPanel {
         layout.next(userProcessContainer);
     }//GEN-LAST:event_btnReviewReimbursementActionPerformed
 
+    /**
+     * Opens the Recall Reports screen, which shows recall progress, parts
+     * orders by status, open requests by organization and reimbursements paid.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void btnReportsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReportsActionPerformed
+        RecallReportsJPanel recallReportsJPanel = new RecallReportsJPanel(userProcessContainer, system);
+        userProcessContainer.add("RecallReportsJPanel", recallReportsJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.next(userProcessContainer);
+    }//GEN-LAST:event_btnReportsActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAssignToMe;
     private javax.swing.JButton btnLaunchRecall;
     private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnReports;
     private javax.swing.JButton btnReviewDefect;
     private javax.swing.JButton btnReviewReimbursement;
     private javax.swing.JButton btnStartReview;
