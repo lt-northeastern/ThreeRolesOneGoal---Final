@@ -4,17 +4,121 @@
  */
 package ui.norte;
 
+import Business.UserAccount.UserAccount;
+import Business.WorkQueue.PartsOrderRequest;
+import java.awt.CardLayout;
+import java.awt.Component;
+import java.text.SimpleDateFormat;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+
 /**
+ * Screen where the Production Planner works on one parts order: assigns it to
+ * themselves, accepts it, starts production or rejects it.
  *
- * @author luke
+ * @author Luke Tomlinson (NUID 003989857)
  */
 public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
 
+    JPanel userProcessContainer;
+    UserAccount account;
+    PartsOrderRequest order;
+
     /**
-     * Creates new form ProcessPartsOrderJPanel
+     * Creates the screen for one parts order and saves the screen container,
+     * the logged-in account and the order, then shows the order's details.
+     * Written by: Luke Tomlinson (NUID 003989857)
      */
-    public ProcessPartsOrderJPanel() {
+    public ProcessPartsOrderJPanel(JPanel userProcessContainer, UserAccount account, PartsOrderRequest order) {
         initComponents();
+        this.userProcessContainer = userProcessContainer;
+        this.account = account;
+        this.order = order;
+
+        displayOrder();
+    }
+
+    /**
+     * Fills the labels with the parts order's details, then turns on only the
+     * buttons that make sense for its current status. Written by: Luke
+     * Tomlinson (NUID 003989857)
+     */
+    private void displayOrder() {
+        lblOrderIDValue.setText(order.getOrderId());
+        lblPartsValue.setText(order.getPartNumber());
+        lblQuantityValue.setText(String.valueOf(order.getQuantity()));
+        lblUnitPriceValue.setText(String.format("$%.2f", order.getUnitPrice()));
+        lblShipToDealerValue.setText(order.getShipToDealer());
+
+        if (order.getNeededBy() == null) {
+            lblNeedByValue.setText("-");
+        } else {
+            SimpleDateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy");
+            lblNeedByValue.setText(dateFormat.format(order.getNeededBy()));
+        }
+
+        lblStatusValue.setText(order.getStatus());
+        if (order.getReceiver() == null) {
+            lblAssignedToValue.setText("Unassigned");
+        } else {
+            lblAssignedToValue.setText(order.getReceiver().getUsername());
+        }
+
+        updateButtons();
+    }
+
+    /**
+     * Returns true when the order is assigned to the person who is logged in.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private boolean isAssignedToMe() {
+        if (order.getReceiver() == null) {
+            return false;
+        }
+        return order.getReceiver().getUsername().equals(account.getUsername());
+    }
+
+    /**
+     * Turns on only the buttons that fit the order's status and who it is
+     * assigned to, and shows a hint telling the planner what to do next.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private void updateButtons() {
+        btnAssign.setEnabled(false);
+        btnAccept.setEnabled(false);
+        btnStartProduction.setEnabled(false);
+        btnReject.setEnabled(false);
+
+        String status = order.getStatus();
+
+        if (status.equals(PartsOrderRequest.Status.Ordered.getValue())) {
+            if (order.getReceiver() == null) {
+                btnAssign.setEnabled(true);
+                lblNextStep.setText("Assign this order to yourself to work on it.");
+            } else if (isAssignedToMe()) {
+                btnAccept.setEnabled(true);
+                btnReject.setEnabled(true);
+                lblNextStep.setText("Accept the order, or reject it if Norte can't fill it.");
+            } else {
+                lblNextStep.setText("This order is assigned to another planner.");
+            }
+        } else if (status.equals(PartsOrderRequest.Status.Accepted.getValue())) {
+            if (isAssignedToMe()) {
+                btnStartProduction.setEnabled(true);
+                btnReject.setEnabled(true);
+                lblNextStep.setText("Start production when the line is ready.");
+            } else {
+                lblNextStep.setText("This order is assigned to another planner.");
+            }
+        } else if (status.equals(PartsOrderRequest.Status.InProduction.getValue())) {
+            lblNextStep.setText("Go back and send a batch for inspection.");
+        } else if (status.equals(PartsOrderRequest.Status.Shipped.getValue())) {
+            lblNextStep.setText("The parts are on the way to the dealer.");
+        } else if (status.equals(PartsOrderRequest.Status.Delivered.getValue())) {
+            lblNextStep.setText("Order complete. The dealer has the parts.");
+        } else if (status.equals(PartsOrderRequest.Status.Rejected.getValue())) {
+            lblNextStep.setText("This order was rejected. No further steps.");
+        }
     }
 
     /**
@@ -81,18 +185,43 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
         add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(306, 27, 187, -1));
 
         btnBack.setText("<< Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
         add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(17, 13, -1, -1));
 
         btnAssign.setText("Assign To Me");
+        btnAssign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAssignActionPerformed(evt);
+            }
+        });
         add(btnAssign, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 390, -1, -1));
 
         btnReject.setText("Reject");
+        btnReject.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRejectActionPerformed(evt);
+            }
+        });
         add(btnReject, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 390, -1, -1));
 
         btnAccept.setText("Accept");
+        btnAccept.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAcceptActionPerformed(evt);
+            }
+        });
         add(btnAccept, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 390, -1, -1));
 
         btnStartProduction.setText("Start Production");
+        btnStartProduction.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnStartProductionActionPerformed(evt);
+            }
+        });
         add(btnStartProduction, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 390, -1, -1));
 
         lblOrderIDValue.setText("-");
@@ -122,6 +251,98 @@ public class ProcessPartsOrderJPanel extends javax.swing.JPanel {
         lblNextStep.setText("-");
         add(lblNextStep, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 70, 530, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    /**
+     * Assigns the parts order to the logged-in planner so they can work on it.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private void btnAssignActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignActionPerformed
+        if (order.getReceiver() != null) {
+            JOptionPane.showMessageDialog(this, order.getOrderId() + " is already assigned to " + order.getReceiver().getUsername() + ".");
+            return;
+        }
+
+        order.setReceiver(account);
+        displayOrder();
+        JOptionPane.showMessageDialog(this, order.getOrderId() + " is now assigned to you.");
+    }//GEN-LAST:event_btnAssignActionPerformed
+    /**
+     * Accepts the parts order (Ordered to Accepted). Only the assigned planner
+     * can do this. Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private void btnAcceptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAcceptActionPerformed
+        if (!isAssignedToMe()) {
+            JOptionPane.showMessageDialog(this, "Assign this order to yourself first.");
+            return;
+        }
+        if (!order.getStatus().equals(PartsOrderRequest.Status.Ordered.getValue())) {
+            JOptionPane.showMessageDialog(this, "Only an order that is Ordered can be accepted.");
+            return;
+        }
+
+        order.setStatus(PartsOrderRequest.Status.Accepted);
+        displayOrder();
+        JOptionPane.showMessageDialog(this, order.getOrderId() + " accepted.");
+    }//GEN-LAST:event_btnAcceptActionPerformed
+
+    /**
+     * Rejects the parts order after asking the planner to confirm. Only allowed
+     * before production starts (Ordered or Accepted). Written by: Luke
+     * Tomlinson (NUID 003989857)
+     */
+    private void btnRejectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejectActionPerformed
+        if (!isAssignedToMe()) {
+            JOptionPane.showMessageDialog(this, "Assign this order to yourself first.");
+            return;
+        }
+        String status = order.getStatus();
+        if (!status.equals(PartsOrderRequest.Status.Ordered.getValue())
+                && !status.equals(PartsOrderRequest.Status.Accepted.getValue())) {
+            JOptionPane.showMessageDialog(this, "An order can only be rejected before production starts.");
+            return;
+        }
+
+        int answer = JOptionPane.showConfirmDialog(this, "Reject " + order.getOrderId() + "? This can't be undone.", "Reject Parts Order", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        order.setStatus(PartsOrderRequest.Status.Rejected);
+        displayOrder();
+        JOptionPane.showMessageDialog(this, order.getOrderId() + " rejected.");
+    }//GEN-LAST:event_btnRejectActionPerformed
+
+    /**
+     * Starts production on an accepted parts order (Accepted to In Production).
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private void btnStartProductionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStartProductionActionPerformed
+        if (!isAssignedToMe()) {
+            JOptionPane.showMessageDialog(this, "Assign this order to yourself first.");
+            return;
+        }
+        if (!order.getStatus().equals(PartsOrderRequest.Status.Accepted.getValue())) {
+            JOptionPane.showMessageDialog(this, "Accept the order before starting production.");
+            return;
+        }
+
+        order.setStatus(PartsOrderRequest.Status.InProduction);
+        displayOrder();
+        JOptionPane.showMessageDialog(this, order.getOrderId() + " is now In Production.");    }//GEN-LAST:event_btnStartProductionActionPerformed
+    /**
+     * Goes back to the Production Planner work area and refreshes its table so
+     * it shows this order's latest status. Written by: Luke Tomlinson (NUID
+     * 003989857)
+     */
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        userProcessContainer.remove(this);
+        Component[] componentArray = userProcessContainer.getComponents();
+        Component component = componentArray[componentArray.length - 1];
+        ProductionPlannerWorkAreaJPanel workArea = (ProductionPlannerWorkAreaJPanel) component;
+        workArea.populateTable();
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.previous(userProcessContainer);
+    }//GEN-LAST:event_btnBackActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

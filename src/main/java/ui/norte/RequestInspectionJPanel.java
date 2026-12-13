@@ -4,17 +4,84 @@
  */
 package ui.norte;
 
+import Business.EcoSystem;
+import Business.Organization.Organization;
+import Business.UserAccount.UserAccount;
+import Business.WorkQueue.PartsOrderRequest;
+import Business.WorkQueue.QualityInspectionRequest;
+import java.awt.CardLayout;
+import java.awt.Component;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+
 /**
+ * Screen where the Production Planner sends a batch of an In Production parts
+ * order to the Quality Inspector in the same Production organization.
  *
- * @author luke
+ * @author Luke Tomlinson (NUID 003989857)
  */
 public class RequestInspectionJPanel extends javax.swing.JPanel {
 
+    JPanel userProcessContainer;
+    UserAccount account;
+    Organization organization;
+    EcoSystem system;
+    PartsOrderRequest order;
+
     /**
-     * Creates new form RequestInspectionJPanel
+     * Creates the screen for one parts order and saves the screen container,
+     * the logged-in account, their organization, the whole system and the
+     * order. Written by: Luke Tomlinson (NUID 003989857)
      */
-    public RequestInspectionJPanel() {
+    public RequestInspectionJPanel(JPanel userProcessContainer, UserAccount account, Organization organization, EcoSystem system, PartsOrderRequest order) {
         initComponents();
+        this.userProcessContainer = userProcessContainer;
+        this.account = account;
+        this.organization = organization;
+        this.system = system;
+        this.order = order;
+
+        displayOrder();
+    }
+
+    /**
+     * Shows the parts order's details. The batch number is created when the
+     * inspection is sent, so each batch gets the next unique ID. Written by:
+     * Luke Tomlinson (NUID 003989857)
+     */
+    private void displayOrder() {
+        lblPartsOrderValue.setText(order.getOrderId());
+        lblPartValue.setText(order.getPartNumber());
+        lblQuantityValue.setText(String.valueOf(order.getQuantity()));
+        lblBatchNumberValue.setText("Created when you send the inspection");
+        lblNextStep.setText("Enter a sample size and send the batch to the Quality Inspector.");
+    }
+
+    /**
+     * Checks the sample size box. It must be a whole number from 1 up to the
+     * order quantity. Shows a message and returns -1 if it is not valid.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
+    private int getSampleSize() {
+        String text = txtSampleSize.getText().trim();
+        if (text.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter a sample size.");
+            return -1;
+        }
+
+        int sampleSize;
+        try {
+            sampleSize = Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Sample size must be a whole number.");
+            return -1;
+        }
+
+        if (sampleSize < 1 || sampleSize > order.getQuantity()) {
+            JOptionPane.showMessageDialog(this, "Sample size must be between 1 and " + order.getQuantity() + ".");
+            return -1;
+        }
+        return sampleSize;
     }
 
     /**
@@ -95,12 +162,57 @@ public class RequestInspectionJPanel extends javax.swing.JPanel {
         add(lblNextStep, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 70, 530, -1));
     }// </editor-fold>//GEN-END:initComponents
 
+    /**
+     * Checks the sample size, then creates a quality inspection for this parts
+     * order and sends it to the Production queue, where the Quality Inspector
+     * picks it up. The planner keeps a copy in their own queue. Written by:
+     * Luke Tomlinson (NUID 003989857)
+     */
     private void btnSendInspectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendInspectionActionPerformed
-        // TODO add your handling code here:
+       
+        int sampleSize = getSampleSize();
+        if (sampleSize < 0) {
+            return;
+        }
+        if (!order.getStatus().equals(PartsOrderRequest.Status.InProduction.getValue())) {
+            JOptionPane.showMessageDialog(this, "Only a parts order that is In Production can be sent for inspection.");
+            return;
+        }
+
+        QualityInspectionRequest inspection = new QualityInspectionRequest();
+        inspection.setBatchNumber(system.nextId("BT"));
+        inspection.setPartsOrder(order);
+        inspection.setSampleSize(sampleSize);
+        inspection.setMessage("Inspect " + sampleSize + " parts from " + order.getOrderId());
+        inspection.setSender(account);
+        account.getWorkQueue().getWorkRequestList().add(inspection);
+        organization.getWorkQueue().getWorkRequestList().add(inspection);
+
+        lblBatchNumberValue.setText(inspection.getBatchNumber());
+        txtSampleSize.setText("");
+        btnSendInspection.setEnabled(false);
+        lblNextStep.setText("Batch sent. Go back to the work area.");
+        JOptionPane.showMessageDialog(this, "Batch " + inspection.getBatchNumber() + " sent to the Quality Inspector.");
+
+
     }//GEN-LAST:event_btnSendInspectionActionPerformed
 
+    /**
+     * Goes back to the Production Planner work area and refreshes its table so
+     * the new inspection shows up. Written by: Luke Tomlinson (NUID 003989857)
+     */
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         // TODO add your handling code here:
+
+        userProcessContainer.remove(this);
+        Component[] componentArray = userProcessContainer.getComponents();
+        Component component = componentArray[componentArray.length - 1];
+        ProductionPlannerWorkAreaJPanel workArea = (ProductionPlannerWorkAreaJPanel) component;
+        workArea.populateTable();
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.previous(userProcessContainer);
+
+
     }//GEN-LAST:event_btnBackActionPerformed
 
 

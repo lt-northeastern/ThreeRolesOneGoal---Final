@@ -4,17 +4,90 @@
  */
 package ui.norte;
 
+import Business.EcoSystem;
+import Business.Organization.Organization;
+import Business.UserAccount.UserAccount;
+import Business.WorkQueue.PartsOrderRequest;
+import Business.WorkQueue.QualityInspectionRequest;
+import Business.WorkQueue.ShipmentRequest;
+import Business.WorkQueue.WorkRequest;
+import java.awt.CardLayout;
+import java.awt.Component;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+
 /**
+ * Screen where the Production Planner ships a batch that passed inspection. It
+ * creates a shipment and sends it to the Logistics organization, where the
+ * Shipping Coordinator picks it up.
  *
- * @author luke
+ * @author Luke Tomlinson (NUID 003989857)
  */
 public class RequestShipmentJPanel extends javax.swing.JPanel {
 
+    JPanel userProcessContainer;
+    UserAccount account;
+    Organization organization;
+    EcoSystem system;
+    PartsOrderRequest order;
+
     /**
-     * Creates new form RequestShipmentJPanel
+     * Creates the screen for one parts order and saves the screen container,
+     * the logged-in account, their organization, the whole system and the
+     * order. Written by: Luke Tomlinson (NUID 003989857)
      */
-    public RequestShipmentJPanel() {
+    public RequestShipmentJPanel(JPanel userProcessContainer, UserAccount account, Organization organization, EcoSystem system, PartsOrderRequest order) {
         initComponents();
+        this.userProcessContainer = userProcessContainer;
+        this.account = account;
+        this.organization = organization;
+        this.system = system;
+        this.order = order;
+
+        displayOrder();
+    }
+
+    /**
+     * Shows the parts order and fills the batch list with the batches of this
+     * order that passed inspection and have not been shipped yet. Written by:
+     * Luke Tomlinson (NUID 003989857)
+     */
+    private void displayOrder() {
+        lblPartsOrderValue.setText(order.getOrderId());
+        lblShiptoDealerValue.setText(order.getShipToDealer());
+
+        cmbBatch.removeAllItems();
+        for (WorkRequest request : organization.getWorkQueue().getWorkRequestList()) {
+            if (request instanceof QualityInspectionRequest) {
+                QualityInspectionRequest inspection = (QualityInspectionRequest) request;
+                if (inspection.getPartsOrder() == order
+                        && inspection.getStatus().equals(QualityInspectionRequest.Status.Passed.getValue())
+                        && !isBatchShipped(inspection.getBatchNumber())) {
+                    cmbBatch.addItem(inspection.getBatchNumber());
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns true when a shipment for this batch is already in the Logistics
+     * queue, so the same batch can't be shipped twice. Written by: Luke
+     * Tomlinson (NUID 003989857)
+     */
+    private boolean isBatchShipped(String batchNumber) {
+        Organization logistics = system.findOrganization(Organization.Type.Logistics);
+        if (logistics == null) {
+            return false;
+        }
+        for (WorkRequest request : logistics.getWorkQueue().getWorkRequestList()) {
+            if (request instanceof ShipmentRequest) {
+                ShipmentRequest shipment = (ShipmentRequest) request;
+                if (batchNumber.equals(shipment.getBatchNumber())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -33,10 +106,10 @@ public class RequestShipmentJPanel extends javax.swing.JPanel {
         lblPartsOrderValue = new javax.swing.JLabel();
         lblShiptoDealerValue = new javax.swing.JLabel();
         cmbBatch = new javax.swing.JComboBox<>();
-        txtCarrier = new javax.swing.JTextField();
         lblTitle = new javax.swing.JLabel();
         btnBack = new javax.swing.JButton();
         btnSendShipment = new javax.swing.JButton();
+        txtCarrier = new javax.swing.JTextField();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -58,13 +131,7 @@ public class RequestShipmentJPanel extends javax.swing.JPanel {
         lblShiptoDealerValue.setText("-");
         add(lblShiptoDealerValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(233, 174, 139, -1));
 
-        cmbBatch.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                cmbBatchActionPerformed(evt);
-            }
-        });
         add(cmbBatch, new org.netbeans.lib.awtextra.AbsoluteConstraints(233, 209, 139, -1));
-        add(txtCarrier, new org.netbeans.lib.awtextra.AbsoluteConstraints(233, 250, 139, -1));
 
         lblTitle.setFont(new java.awt.Font("Helvetica Neue", 0, 18)); // NOI18N
         lblTitle.setText("Request Shipment");
@@ -85,20 +152,64 @@ public class RequestShipmentJPanel extends javax.swing.JPanel {
             }
         });
         add(btnSendShipment, new org.netbeans.lib.awtextra.AbsoluteConstraints(557, 304, -1, -1));
+        add(txtCarrier, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 250, 140, -1));
     }// </editor-fold>//GEN-END:initComponents
 
+    /**
+     * Goes back to the Production Planner work area and refreshes its table.
+     * Written by: Luke Tomlinson (NUID 003989857)
+     */
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
-        // TODO add your handling code here:
+       userProcessContainer.remove(this);
+        Component[] componentArray = userProcessContainer.getComponents();
+        Component component = componentArray[componentArray.length - 1];
+        ProductionPlannerWorkAreaJPanel workArea = (ProductionPlannerWorkAreaJPanel) component;
+        workArea.populateTable();
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.previous(userProcessContainer);
     }//GEN-LAST:event_btnBackActionPerformed
 
+    /**
+     * Checks the chosen batch and carrier, then creates a shipment for this
+     * parts order and sends it to Logistics, where the Shipping Coordinator
+     * picks it up. The planner keeps a copy in their own queue. Written by:
+     * Luke Tomlinson (NUID 003989857)
+     */
     private void btnSendShipmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendShipmentActionPerformed
-        // TODO add your handling code here:
+       if (cmbBatch.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "No passed batch is ready to ship. Send a batch for inspection first.");
+            return;
+        }
+        String carrier = txtCarrier.getText().trim();
+        if (carrier.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter the carrier.");
+            return;
+        }
+
+        Organization logistics = system.findOrganization(Organization.Type.Logistics);
+        if (logistics == null) {
+            JOptionPane.showMessageDialog(this, "The Logistics organization could not be found.");
+            return;
+        }
+
+        String batchNumber = (String) cmbBatch.getSelectedItem();
+        ShipmentRequest shipment = new ShipmentRequest();
+        shipment.setShipmentId(system.nextId("SH"));
+        shipment.setPartsOrder(order);
+        shipment.setBatchNumber(batchNumber);
+        shipment.setCarrier(carrier);
+        shipment.setDestinationDealer(order.getShipToDealer());
+        shipment.setMessage("Ship batch " + batchNumber + " to " + order.getShipToDealer());
+        shipment.setSender(account);
+        account.getWorkQueue().getWorkRequestList().add(shipment);
+        logistics.getWorkQueue().getWorkRequestList().add(shipment);
+
+        txtCarrier.setText("");
+        displayOrder();
+        JOptionPane.showMessageDialog(this, "Shipment " + shipment.getShipmentId() + " sent to Logistics.");
     }//GEN-LAST:event_btnSendShipmentActionPerformed
 
-    private void cmbBatchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbBatchActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_cmbBatchActionPerformed
-
+    
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBack;
