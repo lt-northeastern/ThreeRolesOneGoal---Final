@@ -207,7 +207,6 @@ public class QualityInspectorWorkAreaJPanel extends javax.swing.JPanel {
      * Written by: Luke Tomlinson (NUID 003989857)
      */
     private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
-        // TODO add your handling code here:
                 populateTable();
     }//GEN-LAST:event_btnRefreshActionPerformed
 

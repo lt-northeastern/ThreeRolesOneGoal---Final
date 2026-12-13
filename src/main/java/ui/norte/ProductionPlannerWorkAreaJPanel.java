@@ -217,13 +217,13 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
 
         add(scrollQueue, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 200, 640, 150));
 
-        btnProcessPartsOrder.setText("Process Parts Order ");
+        btnProcessPartsOrder.setText("Process Order ");
         btnProcessPartsOrder.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnProcessPartsOrderActionPerformed(evt);
             }
         });
-        add(btnProcessPartsOrder, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 360, -1, -1));
+        add(btnProcessPartsOrder, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 360, 170, -1));
 
         btnRequestInspection.setText("Request Inspection");
         btnRequestInspection.addActionListener(new java.awt.event.ActionListener() {
@@ -231,7 +231,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
                 btnRequestInspectionActionPerformed(evt);
             }
         });
-        add(btnRequestInspection, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 360, -1, -1));
+        add(btnRequestInspection, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 390, 170, -1));
 
         btnRequestShipment.setText("Request Shipment ");
         btnRequestShipment.addActionListener(new java.awt.event.ActionListener() {
@@ -239,7 +239,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
                 btnRequestShipmentActionPerformed(evt);
             }
         });
-        add(btnRequestShipment, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 360, -1, -1));
+        add(btnRequestShipment, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 420, 170, -1));
 
         btnRefresh.setText("Refresh");
         btnRefresh.addActionListener(new java.awt.event.ActionListener() {
@@ -247,7 +247,7 @@ public class ProductionPlannerWorkAreaJPanel extends javax.swing.JPanel {
                 btnRefreshActionPerformed(evt);
             }
         });
-        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 360, -1, -1));
+        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 170, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
     /**
      * Opens the Process Parts Order screen for the selected parts order.
