@@ -202,7 +202,6 @@ public class RequestInspectionJPanel extends javax.swing.JPanel {
      * the new inspection shows up. Written by: Luke Tomlinson (NUID 003989857)
      */
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
-        // TODO add your handling code here:
 
         userProcessContainer.remove(this);
         Component[] componentArray = userProcessContainer.getComponents();
