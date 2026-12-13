@@ -234,19 +234,19 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
         add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(24, 21, -1, -1));
 
         lblBatchValue.setText("-");
-        add(lblBatchValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 140, -1, -1));
+        add(lblBatchValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 140, 160, -1));
 
         lblPartsOrderValue.setText("-");
-        add(lblPartsOrderValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 180, -1, -1));
+        add(lblPartsOrderValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 180, 170, -1));
 
         lblSampleSizeValue.setText("-");
-        add(lblSampleSizeValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 220, -1, -1));
+        add(lblSampleSizeValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 220, 130, -1));
 
         lblStatusValue.setText("-");
-        add(lblStatusValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 260, -1, -1));
+        add(lblStatusValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 260, 180, -1));
 
         lblAssignedToValue.setText("-");
-        add(lblAssignedToValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 140, 70, 10));
+        add(lblAssignedToValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 140, 150, 10));
 
         txtNotes.setColumns(20);
         txtNotes.setRows(5);

@@ -133,9 +133,10 @@ public class RequestShipmentJPanel extends javax.swing.JPanel {
 
         add(cmbBatch, new org.netbeans.lib.awtextra.AbsoluteConstraints(233, 209, 139, -1));
 
-        lblTitle.setFont(new java.awt.Font("Helvetica Neue", 0, 18)); // NOI18N
+        lblTitle.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        lblTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblTitle.setText("Request Shipment");
-        add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(314, 23, 187, -1));
+        add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 20, 187, -1));
 
         btnBack.setText("<< Back");
         btnBack.addActionListener(new java.awt.event.ActionListener() {

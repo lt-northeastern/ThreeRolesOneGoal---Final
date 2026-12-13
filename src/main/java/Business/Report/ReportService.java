@@ -20,7 +20,7 @@ import java.util.Map;
  * Builds the numbers for the Recall Reports screen.
  * Each method loops through work queues and counts or totals requests.
  *
- * @author luke
+ * Luke Tomlinson (NUID 003989857)
  */
 public class ReportService {
 

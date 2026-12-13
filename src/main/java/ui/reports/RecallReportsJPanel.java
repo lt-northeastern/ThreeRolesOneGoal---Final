@@ -24,7 +24,7 @@ import javax.swing.table.DefaultTableModel;
  * open requests by organization and reimbursements paid to each dealer.
  * The numbers come from ReportService.
  *
- * @author luke
+ * Luke Tomlinson (NUID 003989857)
  */
 public class RecallReportsJPanel extends javax.swing.JPanel {
 
@@ -42,6 +42,15 @@ public class RecallReportsJPanel extends javax.swing.JPanel {
      */
     public RecallReportsJPanel(JPanel userProcessContainer, EcoSystem system) {
         initComponents();
+        
+        // Make the Organization column wide enough for names like
+        // "Liberty Auto Group - Warranty & Claims"
+        // * Luke Tomlinson (NUID 003989857)
+        
+        tblOpen.getColumnModel().getColumn(0).setPreferredWidth(230);
+        tblOpen.getColumnModel().getColumn(1).setPreferredWidth(65);
+        tblOpen.getColumnModel().getColumn(2).setPreferredWidth(60);
+        
         this.userProcessContainer = userProcessContainer;
         this.system = system;
         this.reportService = new ReportService();
@@ -232,7 +241,7 @@ public class RecallReportsJPanel extends javax.swing.JPanel {
         });
         scrollOpen.setViewportView(tblOpen);
 
-        add(scrollOpen, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 300, 356, 205));
+        add(scrollOpen, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 300, 390, 205));
 
         tblReimbursements.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {

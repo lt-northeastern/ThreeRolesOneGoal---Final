@@ -17,7 +17,7 @@ import javax.swing.JPanel;
  * Process Shipment screen for the Norte Shipping Coordinator. Moves one
  * shipment through Ready, Picked Up, In Transit and Delivered.
  *
- * @author luke
+ * Luke Tomlinson (NUID 003989857)
  */
 public class ProcessShipmentJPanel extends javax.swing.JPanel {
 
@@ -211,7 +211,7 @@ public class ProcessShipmentJPanel extends javax.swing.JPanel {
         });
         add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(17, 13, -1, -1));
 
-        lblTitle.setFont(new java.awt.Font("Helvetica Neue", 0, 18)); // NOI18N
+        lblTitle.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
         lblTitle.setText("Process Shipment");
         add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(306, 27, 187, -1));
 
