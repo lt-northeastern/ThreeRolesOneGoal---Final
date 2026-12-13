@@ -1,5 +1,6 @@
 package Business.Enterprise;
 
+import Business.Organization.Organization;
 import Business.Role.AdminRole;
 import Business.Role.Role;
 import java.util.ArrayList;
@@ -29,5 +30,17 @@ public class DealerNetworkEnterprise extends Enterprise {
         ArrayList<Role> roles = new ArrayList<Role>();
         roles.add(new AdminRole());
         return roles;
+    }
+
+    /**
+     * A dealer network has two organizations: Service Department and Warranty & Claims.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    @Override
+    public ArrayList<Organization.Type> getSupportedOrganizationTypes() {
+        ArrayList<Organization.Type> types = new ArrayList<Organization.Type>();
+        types.add(Organization.Type.ServiceDepartment);
+        types.add(Organization.Type.WarrantyClaims);
+        return types;
     }
 }

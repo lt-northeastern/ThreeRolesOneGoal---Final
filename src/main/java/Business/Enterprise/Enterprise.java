@@ -7,6 +7,7 @@ package Business.Enterprise;
 
 import Business.Organization.Organization;
 import Business.Organization.OrganizationDirectory;
+import java.util.ArrayList;
 
 /**
  *
@@ -55,4 +56,12 @@ public abstract class Enterprise extends Organization{
         this.enterpriseType=type;
         organizationDirectory=new OrganizationDirectory();
     }
+
+    /**
+     * Returns the organization types this kind of enterprise can have, the
+     * same way getSupportedRole() lists the roles an organization can have.
+     * Manage Organization only offers these types.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public abstract ArrayList<Organization.Type> getSupportedOrganizationTypes();
 }

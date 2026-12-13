@@ -148,19 +148,16 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
         lblPartNumber.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblPartNumber.setText("Part Number:");
         add(lblPartNumber, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 100, 140, -1));
-
         add(txtPartNumber, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 100, 250, -1));
 
         lblPartName.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblPartName.setText("Part Name:");
         add(lblPartName, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 140, 140, -1));
-
         add(txtPartName, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 140, 250, -1));
 
         lblDescription.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblDescription.setText("Defect Description:");
         add(lblDescription, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 180, 140, -1));
-
         add(txtDescription, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 180, 380, -1));
 
         lblSeverity.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
@@ -173,19 +170,16 @@ public class ReportDefectJPanel extends javax.swing.JPanel {
         lblAffectedModel.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblAffectedModel.setText("Affected Model:");
         add(lblAffectedModel, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 260, 140, -1));
-
         add(txtAffectedModel, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 260, 250, -1));
 
         lblModelYearFrom.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblModelYearFrom.setText("Model Year From:");
         add(lblModelYearFrom, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 300, 140, -1));
-
         add(txtModelYearFrom, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 300, 100, -1));
 
         lblModelYearTo.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         lblModelYearTo.setText("Model Year To:");
         add(lblModelYearTo, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 340, 140, -1));
-
         add(txtModelYearTo, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 340, 100, -1));
 
         btnBack.setText("<< Back");

@@ -50,4 +50,13 @@ public class EnterpriseDirectory {
         }
         return enterprise;
     }
+
+    /**
+     * Removes an enterprise from the network (Manage Enterprise checks
+     * first that it has no organizations left).
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    public void deleteEnterprise(Enterprise enterprise){
+        enterpriseList.remove(enterprise);
+    }
 }

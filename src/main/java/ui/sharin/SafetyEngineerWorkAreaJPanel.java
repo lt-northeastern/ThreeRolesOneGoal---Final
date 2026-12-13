@@ -7,14 +7,16 @@ import Business.UserAccount.UserAccount;
 import Business.WorkQueue.DefectReportRequest;
 import Business.WorkQueue.WorkRequest;
 import java.awt.CardLayout;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 
 /**
  * Work area for the Safety Engineer at Sharin Motors.
  * Shows the defect reports this engineer has sent and their status, and
- * opens the Report Defect screen. This is the example screen for Phase 2:
- * it shows how a work area lists requests and opens another screen.
+ * opens the Report Defect and Defect Status screens. This is the example
+ * screen for Phase 2: it shows how a work area lists requests and opens
+ * another screen.
  *
  * @author Christopher Ogden (NUID 003959375)
  */
@@ -65,7 +67,7 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
      * Fills the table with the defect reports this engineer has sent.
      * Column 0 holds the request itself (it shows its ID), so other code
      * can get the request back from the selected row.
-     * Public so the Report Defect screen can refresh it when going back.
+     * Public so the screens opened from here can refresh it when going back.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     public void populateTable() {
@@ -114,6 +116,7 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
         scrollDefectReports = new javax.swing.JScrollPane();
         tblDefectReports = new javax.swing.JTable();
         btnReportDefect = new javax.swing.JButton();
+        btnViewDetails = new javax.swing.JButton();
         btnRefresh = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -151,16 +154,9 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
                 "Report ID", "Part Name", "Severity", "Status", "Reviewed By"
             }
         ) {
-            Class[] types = new Class [] {
-                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
-            };
             boolean[] canEdit = new boolean [] {
                 false, false, false, false, false
             };
-
-            public Class getColumnClass(int columnIndex) {
-                return types [columnIndex];
-            }
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
@@ -178,13 +174,21 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
         });
         add(btnReportDefect, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 420, 150, -1));
 
+        btnViewDetails.setText("View Details");
+        btnViewDetails.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnViewDetailsActionPerformed(evt);
+            }
+        });
+        add(btnViewDetails, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 420, 130, -1));
+
         btnRefresh.setText("Refresh");
         btnRefresh.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnRefreshActionPerformed(evt);
             }
         });
-        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 420, 100, -1));
+        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 420, 100, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -199,6 +203,24 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnReportDefectActionPerformed
 
     /**
+     * Opens the Defect Status screen for the selected report.
+     * Written by: Christopher Ogden (NUID 003959375)
+     */
+    private void btnViewDetailsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewDetailsActionPerformed
+        int selectedRow = tblDefectReports.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a defect report first.");
+            return;
+        }
+        DefectReportRequest report = (DefectReportRequest) tblDefectReports.getValueAt(selectedRow, 0);
+
+        DefectStatusJPanel defectStatusJPanel = new DefectStatusJPanel(userProcessContainer, report, system);
+        userProcessContainer.add("DefectStatusJPanel", defectStatusJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.next(userProcessContainer);
+    }//GEN-LAST:event_btnViewDetailsActionPerformed
+
+    /**
      * Reloads the table to show the latest status of each report.
      * Written by: Christopher Ogden (NUID 003959375)
      */
@@ -210,6 +232,7 @@ public class SafetyEngineerWorkAreaJPanel extends javax.swing.JPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnReportDefect;
+    private javax.swing.JButton btnViewDetails;
     private javax.swing.JLabel lblEnterprise;
     private javax.swing.JLabel lblEnterpriseValue;
     private javax.swing.JLabel lblOrganization;
