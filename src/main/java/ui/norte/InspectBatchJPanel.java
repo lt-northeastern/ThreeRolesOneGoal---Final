@@ -356,7 +356,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnMarkFailedActionPerformed
      /**
      * Saves the defects found and notes, then marks the batch Passed so the
-     * Production Planner can ship it.
+     * Production Planner can ship it. A batch can only pass with 0 defects found.
      * Luke Tomlinson (NUID 003989857)
      */
     private void btnMarkPassedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkPassedActionPerformed
@@ -372,6 +372,10 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
         if (defects < 0) {
             return;
         }
+        if (defects > 0) {
+            JOptionPane.showMessageDialog(this, "A batch with defects can't pass. Mark it Failed instead.");
+            return;
+        }
 
         inspection.setDefectsFound(defects);
         inspection.setInspectorNotes(txtNotes.getText().trim());
@@ -381,8 +385,7 @@ public class InspectBatchJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnMarkPassedActionPerformed
     /**
      * Starts the inspection (Requested to Inspecting) and unlocks the Defects
-     * Found and Notes boxes. 
-     * Luke Tomlinson (NUID 003989857)
+     * Found and Notes boxes. Luke Tomlinson (NUID 003989857)
      */
     private void btnStartInspectingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStartInspectingActionPerformed
         if (!isAssignedToMe()) {
