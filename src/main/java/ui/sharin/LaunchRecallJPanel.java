@@ -2,6 +2,7 @@ package ui.sharin;
 
 import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
+import Business.InputValidator;
 import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
@@ -208,20 +209,33 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
     /**
      * Checks the recall and parts order fields (the drop-downs and VINs are
      * checked first, in the Launch Recall button) and shows a message for
-     * the first problem found. Returns true only when the form is valid.
+     * the first problem found: instructions at most 500 characters, a
+     * valid part number, whole numbers in range, and a price with up to 2
+     * decimals. Returns true only when the form is valid.
      * Written by: Christopher Ogden (NUID 003959375)
      */
     private boolean validateForm(int carCount) {
-        if (txtRemedy.getText().trim().isEmpty()) {
+        String remedy = txtRemedy.getText().trim();
+        if (remedy.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please enter the repair instructions for the dealer.");
+            return false;
+        }
+        if (!InputValidator.isShortEnough(remedy)) {
+            JOptionPane.showMessageDialog(this, "The repair instructions can be at most " + InputValidator.MAX_TEXT_LENGTH
+                    + " characters (they have " + remedy.length() + ").");
             return false;
         }
         int repairDays = readWholeNumber(txtRepairDays.getText(), "Repair Deadline", 1, 365);
         if (repairDays == -1) {
             return false;
         }
-        if (txtPartNumber.getText().trim().isEmpty()) {
+        String partNumber = txtPartNumber.getText().trim();
+        if (partNumber.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please enter the replacement part number.");
+            return false;
+        }
+        if (!InputValidator.isValidPartNumber(partNumber)) {
+            JOptionPane.showMessageDialog(this, "The replacement part number must be 3 to 20 letters, digits and hyphens,\nfor example SM-FP-3305-R.");
             return false;
         }
         int quantity = readWholeNumber(txtQuantity.getText(), "Quantity", 1, 10000);
@@ -232,15 +246,15 @@ public class LaunchRecallJPanel extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Quantity must be at least " + carCount + ", one part for each car in the recall.");
             return false;
         }
-        try {
-            double unitPrice = Double.parseDouble(txtUnitPrice.getText().trim());
-            if (unitPrice <= 0 || unitPrice > 10000) {
-                JOptionPane.showMessageDialog(this, "Unit Price must be more than 0 and at most 10,000.");
-                return false;
-            }
+        // Only plain numbers with up to 2 decimals, so text like NaN or 1e3 is refused
+        String unitPriceText = txtUnitPrice.getText().trim();
+        if (!InputValidator.isValidMoney(unitPriceText)) {
+            JOptionPane.showMessageDialog(this, "Unit Price must be a number with up to 2 decimals, for example 42.75.");
+            return false;
         }
-        catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Unit Price must be a number, for example 42.75.");
+        double unitPrice = Double.parseDouble(unitPriceText);
+        if (unitPrice <= 0 || unitPrice > 10000) {
+            JOptionPane.showMessageDialog(this, "Unit Price must be more than 0 and at most 10,000.");
             return false;
         }
         int neededDays = readWholeNumber(txtNeededDays.getText(), "Parts Needed By", 1, 365);
