@@ -42,6 +42,7 @@ After pulling changes to the Business classes, delete `Databank.db4o` in the pro
 | `ui.SystemAdminWorkArea`, `ui.AdministrativeRole` | System Admin and Enterprise Admin screens | Shared, Sharin owner |
 | `ui.sharin` | Sharin Motors screens | Sharin owner |
 | `ui.norte` | Norte Parts screens | Norte owner |
+| `Business.Report`, `ui.reports` | ReportService and the Recall Reports screen | Norte owner (platform feature) |
 | `ui.liberty` | Liberty Auto Group screens | Liberty owner |
 
 ## How to build a screen
@@ -211,6 +212,69 @@ It uses `new Random(5100)`, so every first run creates the same data.
 - Labor hours more than 0 and at most 24. Technician notes required.
 - Labor and parts cost are numbers from 0 to 10,000, and the claim total must be more than 0.
 - Status buttons only allow the next step, and only after you assign the request to yourself. Rejecting a claim asks you to confirm.
+
+## Norte Parts (parts supplier, Mexico)
+
+Owner: Luke Tomlinson (NUID 003989857). Package `ui.norte`, plus `Business.Report` and `ui.reports`.
+
+Norte makes the replacement parts for every recall. Its planners take Sharin's parts order into production, its inspector checks each batch before it can leave, and its shipping office delivers the passed batches to the dealer named on the order.
+
+| Role | Login | Screens | What they do |
+|---|---|---|---|
+| Production Planner | `production.planner` | Work area, Process Parts Order, Request Inspection, Request Shipment | Accepts or rejects Sharin's parts orders, starts production, sends each batch to Quality and ships the batches that passed |
+| Quality Inspector | `quality.inspector` | Work area, Inspect Batch | Inspects a sample of each batch and passes or fails it. Only a passed batch can be shipped |
+| Shipping Coordinator | `shipping.coord` | Work area, Process Shipment | Records the carrier and tracking number and moves each shipment to Delivered, which tells Liberty the parts have arrived |
+
+- **Sends:** QualityInspection (Production to the Quality Inspector, `BT-`), Shipment (Production to Logistics, cross-organization, `SH-`)
+- **Processes:** PartsOrder from Sharin (Ordered > Accepted > In Production > Shipped > Delivered, or Rejected), QualityInspection (Requested > Inspecting > Passed or Failed), Shipment (Ready > Picked Up > In Transit > Delivered)
+- **Delivers to Liberty:** a delivered shipment is added to Liberty's Service Department queue, so the recall shows "Parts Arrived"
+- **Linked statuses:** a shipment that is Picked Up moves its parts order to Shipped, and a Delivered shipment moves it to Delivered (done inside `ShipmentRequest.setStatus`)
+
+### Norte screens
+
+| Screen | What it does |
+|---|---|
+| **Production Planner work area** | One table for parts orders and the inspection batches sent for them, with type, assignee and status. Process Order, Request Inspection, Request Shipment and Refresh |
+| **Process Parts Order** | Part, quantity, unit price, dealer and need-by date. Assign to Me, then Accept, Start Production, or Reject (with a confirmation). Only the button for the next step is enabled, and a hint says what to do next |
+| **Request Inspection** | Sends one batch of an In Production order to Quality with a sample size and a message. Creates a new `BT-` batch number |
+| **Request Shipment** | Lists only this order's batches that Passed and have not been shipped yet. Sends a Shipment (`SH-`) with the carrier to Logistics, addressed to the order's dealer |
+| **Quality Inspector work area** | Every batch with its parts order, sample size, assignee and status. Inspect opens the batch |
+| **Inspect Batch** | Assign to Me > Start Inspecting > enter defects found and notes > Mark Passed or Mark Failed (with a confirmation). The fields lock once the batch is decided |
+| **Shipping Coordinator work area** | Every shipment with its parts order, batch, destination dealer, assignee and status. Process Shipment opens it |
+| **Process Shipment** | Assign to Me > carrier and tracking number > Picked Up > In Transit > Delivered (with a confirmation) |
+
+### Walkthrough with the seed parts order PO-1015
+
+Delete `Databank.db4o` first so the IDs below match. PO-1015 is Sharin's order for 6 brake hoses (recall RC-1014), waiting as Ordered.
+
+1. `production.planner` > select PO-1015 > Process Order > Assign to Me > Accept > Start Production > Back. PO-1015 is In Production.
+2. Request Inspection > sample size 2 > Send. A new batch (`BT-`) shows in the table as Requested.
+3. `quality.inspector` > select the batch > Inspect > Assign to Me > Start Inspecting > defects found 1, notes "Crimp fitting cracked" > Mark Failed > Yes.
+4. `production.planner` > PO-1015 > Request Inspection again for a second batch > Send. `quality.inspector` > Inspect > Assign to Me > Start Inspecting > defects found 0 > Mark Passed.
+5. `production.planner` > PO-1015 > Request Shipment: only the passed batch is offered (the failed one never is) > carrier `Pacific Freight Lines` > Send.
+6. `shipping.coord` > select the new shipment > Process Shipment > Assign to Me > tracking number > Picked Up (PO-1015 is now Shipped) > In Transit > Delivered > Yes. PO-1015 is now Delivered.
+7. `service.advisor` > Recall Notices: RC-1014 shows the parts have arrived.
+
+The seed data also has PO-1003 In Production with batch BT-1004 Passed, batch BT-1005 waiting for the Quality Inspector, and shipment SH-1006 Ready for the Shipping Coordinator, so every Norte screen has something to work on.
+
+### Rules and checks
+
+- Every table button checks that a row is selected first.
+- **Assign before acting:** a request must be assigned to you before you can change it, and only the next status is allowed. A request assigned to someone else is read only.
+- **Parts orders:** Accept only from Ordered, Start Production only after Accept, Reject only before production starts.
+- **Inspection:** only an In Production order can be sent. Sample size is a whole number from 1 to the order quantity. Defects found is a whole number from 0 to the sample size. Failing a batch needs notes and a confirmation.
+- **Shipping:** only an In Production order can be shipped, only a Passed batch can go, and a batch can only be shipped once. Carrier and tracking number are required before Picked Up. Delivered asks you to confirm.
+
+### Recall Reports (platform feature)
+
+`Business.Report.ReportService` turns the work queues into numbers, and `ui.reports.RecallReportsJPanel(userProcessContainer, system)` shows them in four tables. It opens from the Reports button on the Recall Manager work area; Refresh reloads the numbers.
+
+| Table | Built from |
+|---|---|
+| **Recall Progress** | Every recall with cars repaired, cars affected and % done: `recallCompletion(recall)` is repaired / affected VINs, and 0 when a recall has no VINs |
+| **Parts Ordered By Status** | `countByStatus(workQueue)` on the parts orders in Norte's Production queue (inspection batches are left out) |
+| **Open Requests By Organization** | `openRequestsByOrganization(network)` counts the requests with no resolve date in each organization, and `unassignedRequestsByOrganization(network)` how many of those nobody has taken yet |
+| **Reimbursements Paid** | `reimbursementTotal(enterprise)` adds up the Paid invoices each dealer sent to Sharin |
 
 ## Administration (all enterprises)
 
