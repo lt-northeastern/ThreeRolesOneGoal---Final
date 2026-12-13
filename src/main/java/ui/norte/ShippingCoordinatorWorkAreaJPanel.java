@@ -4,14 +4,20 @@ import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
+import Business.WorkQueue.ShipmentRequest;
+import Business.WorkQueue.WorkRequest;
+import java.awt.CardLayout;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.table.DefaultTableModel;
 
 /**
  * Work area for the Shipping Coordinator at Norte Parts.
- * For now it only shows who is logged in. The Shipping Coordinator screens
- * (ProcessShipment) are added here in Phase 2.
+ * Shows the shipments in the Logistics queue and opens the
+ * Process Shipment screen for the selected shipment.
  *
- * @author Christopher Ogden (NUID 003959375)
+ * @author Christopher Ogden (NUID 003959375) - starting screen
+ * @author Luke Tomlinson (NUID 003989857) - shipment table and buttons
  */
 public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -36,12 +42,13 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         this.system = system;
 
         displayUserInfo();
+        populateTable();
     }
 
     /**
      * Shows the enterprise, organization and username on the screen.
      * Each value is checked for null first so the screen never shows an error.
-     * Written by: Christopher Ogden (NUID 003959375)
+     * Christopher Ogden (NUID 003959375)
      */
     private void displayUserInfo() {
         if (enterprise != null) {
@@ -52,6 +59,45 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         }
         if (account != null) {
             lblUserValue.setText(account.getUsername());
+        }
+    }
+
+    /**
+     * Fills the table with the shipments in the Logistics queue.
+     * Column 0 holds the shipment itself (it shows its shipment ID).
+     * Public so the Process Shipment screen can refresh it when going back.
+     * Luke Tomlinson (NUID 003989857)
+     */
+    public void populateTable() {
+        DefaultTableModel model = (DefaultTableModel) tblQueue.getModel();
+        model.setRowCount(0);
+
+        if (organization == null) {
+            return;
+        }
+
+        for (WorkRequest request : organization.getWorkQueue().getWorkRequestList()) {
+            if (request instanceof ShipmentRequest) {
+                ShipmentRequest shipment = (ShipmentRequest) request;
+                Object[] row = new Object[6];
+                row[0] = shipment;
+                if (shipment.getPartsOrder() == null) {
+                    row[1] = "-";
+                }
+                else {
+                    row[1] = shipment.getPartsOrder().getOrderId();
+                }
+                row[2] = shipment.getBatchNumber();
+                row[3] = shipment.getDestinationDealer();
+                if (shipment.getReceiver() == null) {
+                    row[4] = "Unassigned";
+                }
+                else {
+                    row[4] = shipment.getReceiver().getUsername();
+                }
+                row[5] = shipment.getStatus();
+                model.addRow(row);
+            }
         }
     }
 
@@ -71,6 +117,10 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         lblOrganizationValue = new javax.swing.JLabel();
         lblUser = new javax.swing.JLabel();
         lblUserValue = new javax.swing.JLabel();
+        scrollQueue = new javax.swing.JScrollPane();
+        tblQueue = new javax.swing.JTable();
+        btnProcessShipment = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -98,10 +148,74 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
         lblUserValue.setText("-");
         add(lblUserValue, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 160, 250, -1));
+
+        tblQueue.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Shipment", "Parts Order", "Batch", "Destination", "Assigned To", "Status"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scrollQueue.setViewportView(tblQueue);
+
+        add(scrollQueue, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 200, 640, 130));
+
+        btnProcessShipment.setText("Process Shipment");
+        btnProcessShipment.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnProcessShipmentActionPerformed(evt);
+            }
+        });
+        add(btnProcessShipment, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 350, -1, -1));
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 350, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    /**
+     * Opens the Process Shipment screen for the selected shipment. 
+     * Luke Tomlinson (NUID 003989857)
+     */
+    private void btnProcessShipmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProcessShipmentActionPerformed
+        int selectedRow = tblQueue.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a shipment first.");
+            return;
+        }
+
+        ShipmentRequest shipment = (ShipmentRequest) tblQueue.getValueAt(selectedRow, 0);
+        ProcessShipmentJPanel processShipmentJPanel = new ProcessShipmentJPanel(userProcessContainer, account, system, shipment);
+        userProcessContainer.add("ProcessShipmentJPanel", processShipmentJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.next(userProcessContainer);
+    }//GEN-LAST:event_btnProcessShipmentActionPerformed
+
+    /**
+     * Reloads the table to show the latest shipments and statuses. 
+     * Luke Tomlinson (NUID 003989857)
+     */
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        populateTable();
+    }//GEN-LAST:event_btnRefreshActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnProcessShipment;
+    private javax.swing.JButton btnRefresh;
     private javax.swing.JLabel lblEnterprise;
     private javax.swing.JLabel lblEnterpriseValue;
     private javax.swing.JLabel lblOrganization;
@@ -109,5 +223,7 @@ public class ShippingCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblUser;
     private javax.swing.JLabel lblUserValue;
+    private javax.swing.JScrollPane scrollQueue;
+    private javax.swing.JTable tblQueue;
     // End of variables declaration//GEN-END:variables
 }
