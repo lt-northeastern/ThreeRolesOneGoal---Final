@@ -39,6 +39,8 @@ After pulling changes to the Business classes, delete `Databank.db4o` in the pro
 | `Business.ConfigureASystem` | Starting data and demo logins (shared) | Shared: change only through a small PR |
 | `Business.Vehicle` | Every car Sharin Motors built (VIN, model, model year) | Sharin owner |
 | `Business.UserAccount.PasswordValidator` | The strong password check for every new login | Sharin owner (platform feature) |
+| `Business.InputValidator` | Shared form checks: usernames, names, part numbers, money amounts and text length | Sharin owner |
+| `ui.MainJFrame`, `ui.Theme`, `ui.WelcomeJPanel` | Main window, app-wide color theme and start page | Shared, Sharin owner |
 | `ui.SystemAdminWorkArea`, `ui.AdministrativeRole` | System Admin and Enterprise Admin screens | Shared, Sharin owner |
 | `ui.sharin` | Sharin Motors screens | Sharin owner |
 | `ui.norte` | Norte Parts screens | Norte owner |
@@ -109,16 +111,23 @@ ID prefixes for `system.nextId()`: DR defect report, RC recall, PO parts order, 
 
 The screens in `ui.*` only talk to the Business layer. Every request between organizations goes through `Business.WorkQueue`, `DB4OUtil` saves the whole `EcoSystem` to `Databank.db4o`, and the only network call is the VIN lookup to NHTSA.
 
+## Theme and start page
+
+- **Theme:** `ui.Theme.apply()` runs once at the start of `MainJFrame.main()`, before the Nimbus look and feel is turned on. It sets the shared Nimbus colors (light grey background, navy controls, blue selected rows and an amber outline on the field being typed in), so every screen and message box uses the same look without any screen setting its own colors.
+- **Sign-in bar:** the login panel on the left is dark blue with white labels.
+- **Start page:** `ui.WelcomeJPanel` shows the app's name and a sedan picture when the app opens and again after logout (`MainJFrame.showWelcome()`). Its background matches the picture's near-white background.
+- **Changing the picture:** replace `src/main/resources/images/sedan-wireframe.png` with a PNG about 1,100 pixels wide and keep the same file name, then Clean and Build. The start page will not open if the file is missing or renamed.
+
 ## Sharin Motors (carmaker, Japan)
 
-Owner: Christopher Ogden (NUID 003959375). Package `ui.sharin`, plus `Business.Vehicle`, `Business.UserAccount.PasswordValidator` and the admin screens in `ui.SystemAdminWorkArea` and `ui.AdministrativeRole`.
+Owner: Christopher Ogden (NUID 003959375). Package `ui.sharin`, plus `Business.Vehicle`, `Business.UserAccount.PasswordValidator`, `Business.InputValidator`, the theme and start page (`ui.Theme`, `ui.WelcomeJPanel`) and the admin screens in `ui.SystemAdminWorkArea` and `ui.AdministrativeRole`.
 
 Sharin starts every recall and closes it: its engineers find the defect, its recall office decides, tells the dealer which cars to fix, orders the parts from Norte, and finally pays the dealer back for the repairs.
 
 | Role | Login | Screens | What they do |
 |---|---|---|---|
 | Safety Engineer | `safety.engineer` | Work area, Report Defect, Defect Status | Reports a defective part to Recall Operations and follows each report to its decision, including the recall launched from it and how many cars have been repaired |
-| Recall Manager | `recall.manager` | Work area, Review Defect, Launch Recall, Review Reimbursement | Reviews defect reports, launches recalls (recall notice to Liberty + parts order to Norte) and reviews and pays Liberty's reimbursement invoices |
+| Recall Manager | `recall.manager` | Work area, Review Defect, Launch Recall, Review Reimbursement, Recall Reports | Reviews defect reports, launches recalls (recall notice to Liberty + parts order to Norte) and reviews and pays Liberty's reimbursement invoices |
 
 - **Sends:** DefectReport (Quality & Safety to Recall Operations, cross-organization), RecallNotice (to Liberty's Service Department, cross-enterprise), PartsOrder (to Norte's Production, cross-enterprise)
 - **Processes:** DefectReport (Submitted > Under Review > Recall Approved or Rejected) and Reimbursement from Liberty (Submitted > Under Review > Approved > Paid, or Rejected)
@@ -128,9 +137,9 @@ Sharin starts every recall and closes it: its engineers find the defect, its rec
 | Screen | What it does |
 |---|---|
 | **Safety Engineer work area** | Lists every defect report the engineer sent with its status and reviewer. Report Defect and View Details open the next screens |
-| **Report Defect** | Part number, part name, description, severity (Low to Critical), car model and model years. Sends a DefectReport (`DR-`) to Recall Operations |
+| **Report Defect** | Part number, part name, description, severity (Low to Critical), car model (picked from Sharin's models) and model years. Sends a DefectReport (`DR-`) to Recall Operations |
 | **Defect Status** | One report's details and decision, and the recall launched from it with its repair progress (for example 2 of 4 cars repaired) |
-| **Recall Manager work area** | One queue for defect reports and dealer invoices. Assign to Me confirms and says what to do next; Start Review moves a defect report to Under Review after listing similar reports |
+| **Recall Manager work area** | One queue for defect reports and dealer invoices. Assign to Me confirms and says what to do next; Start Review moves a defect report to Under Review after listing similar reports. Reports opens Norte's Recall Reports screen |
 | **Review Defect** | Approve Recall or Reject, each with a confirmation |
 | **Launch Recall** | Picks an approved defect without a recall (its description is shown) and the dealer. The VINs are filled in with every Sharin car the defect covers and can be edited. Sends the RecallNotice (`RC-`) and the PartsOrder (`PO-`) in one step |
 | **Review Reimbursement** | Checks every warranty claim on a dealer's invoice, then Approve, Mark Paid or Reject |
@@ -149,13 +158,17 @@ Delete `Databank.db4o` first so the IDs below match.
 
 ### Rules and checks
 
-- **Report Defect:** every field required; model years are whole numbers from 1990 to next year, and To cannot be before From.
+- **Report Defect:**
+  - Every field is required. Part number: 3 to 20 letters, digits and hyphens (for example `SM-FP-3305`). Part name: 2 to 60 characters starting with a letter. Description: at most 500 characters.
+  - Affected Model is a drop-down of the models in Sharin's list of cars, so a recall can always find the cars a defect covers.
+  - Model years must fall inside the years that model was built (for example 2019 to 2025), and To cannot be before From.
 - **Assign before deciding:** a request must be assigned to you before you can review, approve, reject or pay it, and only the next status is allowed.
 - **Similar-report check (Start Review):** before a report goes Under Review, the Recall Manager sees every other report on the same part (number or name) or the same model with overlapping years, with its status and any recall it already has, so one problem never gets two recalls.
 - **Launch Recall:**
   - Only Recall Approved defects without a recall are offered.
   - Each VIN must be valid (`VinLookupService.isValidVin`), listed once, a car Sharin built, and the model and a model year the defect covers.
-  - Repair deadline 1 to 365 days. Parts quantity at least one per car (at most 10,000), unit price more than 0 (at most 10,000), and the parts must be needed before the repair deadline.
+  - Repair instructions are required (at most 500 characters), and the replacement part number follows the same rule as on Report Defect.
+  - Repair deadline 1 to 365 days. Parts quantity at least one per car (at most 10,000). Unit price is a dollar amount with up to 2 decimals (for example `42.75`; `NaN`, `1e3` and `18.405` are refused), more than 0 and at most 10,000. The parts must be needed before the repair deadline.
 - **Review Reimbursement:** each claim must be approved by the dealer, for a completed repair, on the same recall, for a car in the recall, and not already on another invoice that was not rejected. The invoice amount must equal the claims total. An invoice with any problem cannot be approved; Mark Paid only after Approve; Reject only while Under Review.
 
 ### Sharin's list of cars (`Business.Vehicle`)
@@ -262,7 +275,7 @@ The seed data also has PO-1003 In Production with batch BT-1004 Passed, batch BT
 - Every table button checks that a row is selected first.
 - **Assign before acting:** a request must be assigned to you before you can change it, and only the next status is allowed. A request assigned to someone else is read only.
 - **Parts orders:** Accept only from Ordered, Start Production only after Accept, Reject only before production starts.
-- - **Inspection:** only an In Production order can be sent. Sample size is a whole number from 1 to the order quantity. Defects found is a whole number from 0 to the sample size. A batch can only pass with 0 defects found; failing a batch needs notes and a confirmation.
+- **Inspection:** only an In Production order can be sent. Sample size is a whole number from 1 to the order quantity. Defects found is a whole number from 0 to the sample size. A batch can only pass with 0 defects found; failing a batch needs notes and a confirmation.
 - **Shipping:** only an In Production order can be shipped, only a Passed batch can go, and a batch can only be shipped once. Carrier and tracking number are required before Picked Up. Delivered asks you to confirm.
 
 ### Recall Reports (platform feature)
@@ -284,7 +297,12 @@ Built by Christopher Ogden (NUID 003959375). The admin screens are shared by all
 
 `Business.UserAccount.PasswordValidator` checks every new password: at least 8 characters, an upper case letter, a lower case letter, a digit and a symbol (`Demo@2025` passes). `isStrong(password)` says yes or no, and `problems(password)` lists what is missing, which the screen shows in its message.
 
-Manage User Accounts and Manage Enterprise Admins also refuse a blank username, a username with a space, and a username used anywhere in the system (`EcoSystem.checkIfUserIsUnique`), across every enterprise and the System Admin.
+Usernames on Manage User Accounts and Manage Enterprise Admins must be 3 to 30 letters, digits, dots, hyphens or underscores (for example `aiko.admin`), with no spaces, and not used anywhere else in the system (`EcoSystem.checkIfUserIsUnique`), across every enterprise and the System Admin.
+
+Names are checked too (`Business.InputValidator`), on Add and Update:
+
+- **Network and enterprise names:** 2 to 50 characters, starting with a letter or digit, using letters, digits, spaces and `& . ' -`, and containing at least one letter (`Asia & Pacific Network` passes; `!!!` and `2026` do not).
+- **Enterprise admin names:** a person's name: letters, spaces and `. ' -`, 2 to 40 characters (`12345` is refused).
 
 ### Create, Read, Update and Delete
 
