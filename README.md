@@ -111,6 +111,17 @@ ID prefixes for `system.nextId()`: DR defect report, RC recall, PO parts order, 
 
 The screens in `ui.*` only talk to the Business layer. Every request between organizations goes through `Business.WorkQueue`, `DB4OUtil` saves the whole `EcoSystem` to `Databank.db4o`, and the only network call is the VIN lookup to NHTSA.
 
+## Documents
+
+Everything submitted with the project is in `docs/`:
+
+| File | What it is |
+|---|---|
+| [`Project_Proposal.pdf`](docs/Project_Proposal.pdf) | Project proposal |
+| [`Global_Vehicle_Safety_Network.pptx`](docs/Global_Vehicle_Safety_Network.pptx) ([PDF](docs/Global_Vehicle_Safety_Network.pdf)) | Presentation slides |
+| [`UML_Class_Diagram.pdf`](docs/UML_Class_Diagram.pdf) | UML class diagram (structure, work requests, recall flow) |
+| [`Component_Diagram.pdf`](docs/Component_Diagram.pdf) | High-level component diagram |
+
 ## Theme and start page
 
 - **Theme:** `ui.Theme.apply()` runs once at the start of `MainJFrame.main()`, before the Nimbus look and feel is turned on. It sets the shared Nimbus colors (light grey background, navy controls, blue selected rows and an amber outline on the field being typed in), so every screen and message box uses the same look without any screen setting its own colors.
