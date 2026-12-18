@@ -195,6 +195,10 @@ public class MainJFrame extends javax.swing.JFrame {
         }
         else{
             CardLayout layout=(CardLayout)container.getLayout();
+            // Replace the start page instead of stacking the work area on top of it,
+            // so a Back button never flashes the start page on its way back.
+            // Written by: Christopher Ogden (NUID 003959375)
+            container.removeAll();
             container.add("workArea",userAccount.getRole().createWorkArea(container, userAccount, inOrganization, inEnterprise, system));
             layout.next(container);
         }
